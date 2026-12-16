@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "challenge_id": "3.20",
+  "event": "Machine Learning for Microscopy Hackathon 3 (MLM3)",
+  "team": "Team Z^2 Probe",
+  "authors": [
+    "Kun Zhao (Team Leader)",
+    "Ziyi Wang"
+  ],
+  "affiliation": "Okayama University, Japan",
+  "model_weights_required": false,
+  "verdict_sha256": "8bf79202c5b88932f7498aee4db63ac2fef50845e3f5376f378c771815b34f51",
+  "outcome": {
+    "outcome_branch": "HONEST_NULL_IDENTIFIABILITY",
+    "promotion_passed": false,
+    "winner_arm_name": null,
+    "reported_contender": "complex_psd_obf",
+    "directional_evidence_arm": null,
+    "triggering_pairs": [],
+    "human_adversarial": false,
+    "evaluation_seal_disclosure": "Automated evaluator-isolated stress seed salt provisioned before code freeze — not human-adversarial"
+  },
+  "unseen_test_n6": {
+    "always_4": {
+      "label": "Fixed-4 (starter control)",
+      "accepted": 6,
+      "n": 6,
+      "wrong": 4,
+      "interval_hits": 6,
+      "mean_total_frames": 8.0,
+      "accepted_scalar_mae_rad": 0.08385741209544788,
+      "scalar_mae_all_rad": 0.08385741209544788
+    },
+    "always_16": {
+      "label": "Fixed-16 (starter control)",
+      "accepted": 6,
+      "n": 6,
+      "wrong": 2,
+      "interval_hits": 6,
+      "mean_total_frames": 32.0,
+      "accepted_scalar_mae_rad": 0.0540813370492636,
+      "scalar_mae_all_rad": 0.0540813370492636
+    },
+    "starter_quality_gate": {
+      "label": "Starter Quality Gate (Bonferroni t)",
+      "accepted": 1,
+      "n": 6,
+      "wrong": 0,
+      "interval_hits": 6,
+      "mean_total_frames": 24.0,
+      "accepted_scalar_mae_rad": 0.01579929940015301,
+      "scalar_mae_all_rad": 0.06003818247375314
+    },
+    "complex_coherent_bonf": {
+      "label": "Coherent Complex + Bonferroni t",
+      "accepted": 1,
+      "n": 6,
+      "wrong": 0,
+      "interval_hits": 6,
+      "mean_total_frames": 24.0,
+      "accepted_scalar_mae_rad": 0.016123444144519716,
+      "scalar_mae_all_rad": 0.4185072368624437
+    },
+    "complex_psd_obf": {
+      "label": "Coherent Complex + O'Brien-Fleming (H1 ref)",
+      "accepted": 1,
+      "n": 6,
+      "wrong": 0,
+      "interval_hits": 6,
+      "mean_total_frames": 24.0,
+      "accepted_scalar_mae_rad": 0.016123444144519716,
+      "scalar_mae_all_rad": 0.4185072368624437
+    },
+    "complex_psd_avcs": {
+      "label": "Coherent Complex + Normal-Mixture CS",
+      "accepted": 0,
+      "n": 6,
+      "wrong": 0,
+      "interval_hits": 5,
+      "mean_total_frames": 24.0,
+      "accepted_scalar_mae_rad": null,
+      "scalar_mae_all_rad": 0.4185072368624437
+    },
+    "complex_wiener_matched": {
+      "label": "Split-Half Complex Wiener (H2 descriptive)",
+      "accepted": 1,
+      "n": 6,
+      "wrong": 0,
+      "interval_hits": 5,
+      "mean_total_frames": 24.0,
+      "accepted_scalar_mae_rad": 0.020576460108771677,
+      "scalar_mae_all_rad": 1.6159002114320105
+    }
+  },
+  "unseen_stress_n200": {
+    "valid_strata_n": 140,
+    "mandatory_refusal_strata_n": 60,
+    "valid_acceptance_aspiration_n": 105,
+    "arms": {
+      "always_4": {
+        "label": "Fixed-4 (starter control)",
+        "accepted_all200": 200,
+        "accepted_valid140": 140,
+        "wrong_all200": 100,
+        "valid_interval_hits_140": 135,
+        "valid_interval_coverage_140": 0.9642857142857143,
+        "all200_interval_hits_diagnostic": 175,
+        "mandatory_refusals_60": 0,
+        "mean_total_frames": 8.0,
+        "accepted_scalar_mae_rad": 0.619302111891685,
+        "valid140_scalar_mae_rad": 0.05949598984606945,
+        "all200_diagnostic_scalar_mae_rad": 0.619302111891685,
+        "all200_diagnostic_paired_err_delta_pct_str": "-363.08%"
+      },
+      "always_16": {
+        "label": "Fixed-16 (starter control)",
+        "accepted_all200": 200,
+        "accepted_valid140": 140,
+        "wrong_all200": 75,
+        "valid_interval_hits_140": 134,
+        "valid_interval_coverage_140": 0.9571428571428572,
+        "all200_interval_hits_diagnostic": 174,
+        "mandatory_refusals_60": 0,
+        "mean_total_frames": 32.0,
+        "accepted_scalar_mae_rad": 0.5662957059967993,
+        "valid140_scalar_mae_rad": 0.03392808705854527,
+        "all200_diagnostic_scalar_mae_rad": 0.5662957059967993,
+        "all200_diagnostic_paired_err_delta_pct_str": "-22.31%"
+      },
+      "starter_quality_gate": {
+        "label": "Starter Quality Gate (Bonferroni t)",
+        "accepted_all200": 79,
+        "accepted_valid140": 61,
+        "wrong_all200": 13,
+        "valid_interval_hits_140": 135,
+        "valid_interval_coverage_140": 0.9642857142857143,
+        "all200_interval_hits_diagnostic": 175,
+        "mandatory_refusals_60": 42,
+        "mean_total_frames": 26.44,
+        "accepted_scalar_mae_rad": 0.6008870095777818,
+        "valid140_scalar_mae_rad": 0.034472797383120105,
+        "all200_diagnostic_scalar_mae_rad": 0.5841103429695952,
+        "all200_diagnostic_paired_err_delta_pct_str": "+0.00%"
+      },
+      "complex_coherent_bonf": {
+        "label": "Coherent Complex + Bonferroni t",
+        "accepted_all200": 62,
+        "accepted_valid140": 62,
+        "wrong_all200": 2,
+        "valid_interval_hits_140": 135,
+        "valid_interval_coverage_140": 0.9642857142857143,
+        "all200_interval_hits_diagnostic": 156,
+        "mandatory_refusals_60": 60,
+        "mean_total_frames": 21.16,
+        "accepted_scalar_mae_rad": 0.009034658739935352,
+        "valid140_scalar_mae_rad": 0.02246356592735559,
+        "all200_diagnostic_scalar_mae_rad": 1.1399773292096282,
+        "all200_diagnostic_paired_err_delta_pct_str": "-401.93%"
+      },
+      "complex_psd_obf": {
+        "label": "Coherent Complex + O'Brien-Fleming (H1 ref)",
+        "accepted_all200": 69,
+        "accepted_valid140": 69,
+        "wrong_all200": 3,
+        "valid_interval_hits_140": 133,
+        "valid_interval_coverage_140": 0.95,
+        "all200_interval_hits_diagnostic": 155,
+        "mandatory_refusals_60": 60,
+        "mean_total_frames": 21.48,
+        "accepted_scalar_mae_rad": 0.008731895522636443,
+        "valid140_scalar_mae_rad": 0.022404096706669308,
+        "all200_diagnostic_scalar_mae_rad": 1.139935700755148,
+        "all200_diagnostic_paired_err_delta_pct_str": "-406.54%"
+      },
+      "complex_psd_avcs": {
+        "label": "Coherent Complex + Normal-Mixture CS",
+        "accepted_all200": 45,
+        "accepted_valid140": 45,
+        "wrong_all200": 1,
+        "valid_interval_hits_140": 138,
+        "valid_interval_coverage_140": 0.9857142857142858,
+        "all200_interval_hits_diagnostic": 159,
+        "mandatory_refusals_60": 60,
+        "mean_total_frames": 22.28,
+        "accepted_scalar_mae_rad": 0.007565794504316,
+        "valid140_scalar_mae_rad": 0.02211183299618774,
+        "all200_diagnostic_scalar_mae_rad": 1.1397311161578108,
+        "all200_diagnostic_paired_err_delta_pct_str": "-401.72%"
+      },
+      "complex_wiener_matched": {
+        "label": "Split-Half Complex Wiener (H2 descriptive)",
+        "accepted_all200": 69,
+        "accepted_valid140": 69,
+        "wrong_all200": 3,
+        "valid_interval_hits_140": 133,
+        "valid_interval_coverage_140": 0.95,
+        "all200_interval_hits_diagnostic": 155,
+        "mandatory_refusals_60": 60,
+        "mean_total_frames": 21.48,
+        "accepted_scalar_mae_rad": 0.009172105821458299,
+        "valid140_scalar_mae_rad": 0.02031263012709307,
+        "all200_diagnostic_scalar_mae_rad": 0.9898066566177636,
+        "all200_diagnostic_paired_err_delta_pct_str": "-3364.51%"
+      }
+    }
+  },
+  "h2_resolution_audit": {
+    "decision": "NO-GO",
+    "mtf_q50_parity_str": "row -56.83%, column -54.64%",
+    "outcome_short_summary": "Wiener did not qualify",
+    "h2_detail_summary": "At 16 pairs, mean phase RMSE changed by -32.34% and gradient RMSE by -42.86% across 200 development scenes.",
+    "valid140_phase_rmse_raw_rad": 0.056484,
+    "valid140_phase_rmse_wiener_rad": 0.029183,
+    "valid140_grad_rmse_raw_rad_px": 0.011151,
+    "valid140_grad_rmse_wiener_rad_px": 0.004306,
+    "q50_raw_row_bins": 6.001,
+    "q50_raw_col_bins": 6.002,
+    "q50_wiener_row_bins": 2.59,
+    "q50_wiener_col_bins": 2.723
+  },
+  "real_k2_diagnostics": {
+    "licence": "CC-BY-4.0 (upstream Zenodo fetch, never vendored)",
+    "vacuum": {
+      "carrier_valid": "40/40",
+      "raw_psd_median_error": "Counting 95.9%, Linear 54.8%",
+      "hann_psd_median_error": "Counting 11.3%, Linear 7.8%",
+      "empirical_slopes": {
+        "counting": -0.4841,
+        "linear": -0.4843
+      },
+      "raw_psd_slopes": {
+        "counting": -0.1414,
+        "linear": -0.1985
+      },
+      "hann_psd_slopes": {
+        "counting": -0.4773,
+        "linear": -0.4752
+      },
+      "linear_negative_pixels": 4107925,
+      "overflow_band_rows": [
+        2883,
+        2942
+      ],
+      "overflow_band_pixels_gt_1e6": 92448
+    },
+    "gaas": {
+      "replay_outcome": "invalid at 16 pairs (phase_residues)",
+      "residues_at_16_pairs": 10,
+      "apparent_half_width_at_16_rad": 0.00493,
+      "disjoint_remainder_diff_at_16_rad": 0.11435,
+      "pitch_nm_per_px": 0.211064
+    },
+    "magnetite": {
+      "summary": "Drift r = 0.919, 0.718. Carrier ramp -5.78 mrad/nm.",
+      "unwhitened_drift_pearson_r": [
+        0.91927,
+        0.71806
+      ],
+      "whitened_drift_pearson_r": [
+        -0.0874,
+        null
+      ],
+      "carrier_offset_bins": [
+        0.18472,
+        0.48573
+      ],
+      "ramp_rad_per_cache_col": -0.006721,
+      "ramp_mrad_per_nm": -5.776,
+      "cache_col_nm": 1.1637,
+      "scope_note": "Minus-only raw stack; phase and phase-gradient sensitivity check only (Vas et al. 2025)."
+    },
+    "yig": {
+      "missing_reference_reject_rate": 1.0,
+      "stacks_refused": "8/8",
+      "frames_total": 75,
+      "max_carrier_separation_bins": 9.99,
+      "cumulative_drift_cache_px": [
+        -12.85,
+        -14.45
+      ]
+    }
+  },
+  "approximate_shot_noise_reference": {
+    "framing": "Approximate small-visibility independent-pixel shot-noise reference under simplified assumptions (NOT a universal quantum lower bound or proof that all methods require 41 pairs).",
+    "formula": "SE_approx = 2*sqrt(2) / (sqrt(n * A * |R|) * V)",
+    "roi_rows_cols": [43, 32],
+    "rectangle_pixels": 1376,
+    "seed101_A5_V035_n16_se_approx_rad": 0.02435694,
+    "seed101_A5_V035_n16_ref_hw95_rad": 0.0477396,
+    "seed101_observed_complex_psd_obf_hw_rad": 0.04500245,
+    "seed101_approx_pairs_for_0p03rad_exact": 40.5168,
+    "seed101_approx_pairs_for_0p03rad_ceil": 41
+  }
+}

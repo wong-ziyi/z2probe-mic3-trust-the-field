@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "z2probe-trust-the-field"
+version = "1.0.0"
+description = "Coherent complex-wave accumulation, signed cross-pair power, detector-agnostic off-sideband noise-PSD uncertainty, O'Brien-Fleming and normal-mixture sequential stopping, and truth-free failure gates for off-axis electron holography (MIT code; pinned CC-BY-4.0 Zenodo K2 fetch)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"]
+keywords = ["microscopy", "electron-holography", "tem", "uncertainty-quantification", "sequential-stopping", "metrology", "direct-electron-detector", "scientific-computing"]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8", "scikit-image>=0.24", "jsonschema>=4.0"]
+
+[project.optional-dependencies]
+real = ["dm4>=1.0", "tifffile"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: integration checks taking more than a few seconds"]

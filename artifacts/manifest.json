@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "name": "vacuum-Extracted.zip",
+      "description": "K2 vacuum data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/Extracted.zip/content",
+      "local_path": "zenodo_22226804/Extracted.zip",
+      "size_bytes": 81701665,
+      "sha256": "36c8d2dbd465805d264d6f9e285920168246936c127126b7fec4ad7481383abb",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "vacuum-VacuumCounting-dose10-exposure-control.zip",
+      "description": "K2 vacuum data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/VacuumCounting-dose10-exposure%20control.zip/content",
+      "local_path": "zenodo_22226804/VacuumCounting-dose10-exposure control.zip",
+      "size_bytes": 713815898,
+      "sha256": "abfdb5ade4c565c93d7d10433210948dc08add280a605dc6bfae09217e64031e",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "vacuum-VacuumCounting-dose20-exposure-control.zip",
+      "description": "K2 vacuum data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/VacuumCounting-dose20-exposure%20control.zip/content",
+      "local_path": "zenodo_22226804/VacuumCounting-dose20-exposure control.zip",
+      "size_bytes": 773588382,
+      "sha256": "6f520858dd8fa4ead56e0195bd5fbe8530d7db4527284798df4153d6ab2bca63",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "vacuum-VacuumLinear-dose10-exposure-control.zip",
+      "description": "K2 vacuum data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/VacuumLinear-dose10-exposure%20control.zip/content",
+      "local_path": "zenodo_22226804/VacuumLinear-dose10-exposure control.zip",
+      "size_bytes": 1006304425,
+      "sha256": "54d31d5ce48c0c57ae4aaf74b93aea1ba41a4bf15897fa8f64cfce9451f08838",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "vacuum-VacuumLinear-dose20-exposure-control.zip",
+      "description": "K2 vacuum data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/VacuumLinear-dose20-exposure%20control.zip/content",
+      "local_path": "zenodo_22226804/VacuumLinear-dose20-exposure control.zip",
+      "size_bytes": 995670455,
+      "sha256": "12d50c14ad390e11d291bada7c3e95c50965a582b11503c9b48632b8d34bb79b",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "gaas-GaAs.7z",
+      "description": "K2 gaas data, doi:10.5281/zenodo.22226804",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/22226804/files/GaAs.7z/content",
+      "local_path": "zenodo_22226804/GaAs.7z",
+      "size_bytes": 693294470,
+      "sha256": "94d9df7a46a3bb397b14e2cdc6fc3afb9c3b13abcaeb0688f64ff45887b64cce",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "magnetite-minus.npz",
+      "description": "K2 magnetite data, doi:10.5281/zenodo.21108532",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/21108532/files/minus.npz/content",
+      "local_path": "zenodo_21108532/minus.npz",
+      "size_bytes": 6215982,
+      "sha256": "a09a20773bf3bde199c743ebb720850795bf443b1e6c07492fb51046a34618eb",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "magnetite-plus.npz",
+      "description": "K2 magnetite data, doi:10.5281/zenodo.21108532",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/21108532/files/plus.npz/content",
+      "local_path": "zenodo_21108532/plus.npz",
+      "size_bytes": 6210806,
+      "sha256": "97485ef0190281927485f836744fe7d1a807a891601ed4705086704bc474699f",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "magnetite-stack_obj_minus.dm4",
+      "description": "K2 magnetite data, doi:10.5281/zenodo.21108532",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/21108532/files/stack_obj_minus.dm4/content",
+      "local_path": "zenodo_21108532/stack_obj_minus.dm4",
+      "size_bytes": 1709271276,
+      "sha256": "89f42bbf08070938f8128947e02c1fc894533cdde8eb40cdafa4e07ed6cdd6bf",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "magnetite-stack_ref_minus.dm4",
+      "description": "K2 magnetite data, doi:10.5281/zenodo.21108532",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/21108532/files/stack_ref_minus.dm4/content",
+      "local_path": "zenodo_21108532/stack_ref_minus.dm4",
+      "size_bytes": 1709271290,
+      "sha256": "d7a54b5d6707b00d86c24b15a8f2454b23d2671ab360397dc1c9eed23bdb3973",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-RT_initial.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/RT_initial.dm4/content",
+      "local_path": "zenodo_15222400/RT_initial.dm4",
+      "size_bytes": 284950774,
+      "sha256": "01c9f951f547b4ef9f8a240894cd7c18001f704c30e173c8c609cb0dc87ef195",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-50-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/50%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/50 deg C.dm4",
+      "size_bytes": 569726822,
+      "sha256": "db0ffba612379e92ff3fb12b4168568c69358ee82af383c043cb0c6df01a7452",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-100-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/100%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/100 deg C.dm4",
+      "size_bytes": 569726824,
+      "sha256": "1aa33511f10ba44af42a4fa45f82991f40158b971a74e26907f32820beb161cf",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-150-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/150%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/150 deg C.dm4",
+      "size_bytes": 569726824,
+      "sha256": "2703f9ab0d0ba7e3c3f46b83f7d3b748945809fd157d7c6d01b4631d569141fb",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-200-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/200%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/200 deg C.dm4",
+      "size_bytes": 569726818,
+      "sha256": "a034ca2db86c695c6e4b1586619ff7a35017d51c6e61d89e4dd1579f550721ab",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-250-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/250%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/250 deg C.dm4",
+      "size_bytes": 569726822,
+      "sha256": "5295f614dec089ae3a87173b889c145d10e49fc6f7763fde4ae0a83caec58a56",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-300-degC.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/300%20degC.dm4/content",
+      "local_path": "zenodo_15222400/300 degC.dm4",
+      "size_bytes": 569726816,
+      "sha256": "d2d7b1e23ca89445d2eacb016a82b28c79a2b09009f6e036e7821124abc5f10e",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "yig-350-deg-C.dm4",
+      "description": "K2 yig data, doi:10.5281/zenodo.15222400",
+      "tier": "eval",
+      "source_type": "url",
+      "url": "https://zenodo.org/api/records/15222400/files/350%20deg%20C.dm4/content",
+      "local_path": "zenodo_15222400/350 deg C.dm4",
+      "size_bytes": 569726828,
+      "sha256": "5e75d9c20ada065fd4c28fb1876866143d03cc4a519a0f1b390bed2da113a797",
+      "license": "CC-BY-4.0"
+    }
+  ]
+}
