@@ -3,145 +3,295 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="canonical" href="https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/" />
 <title>Team Z² Probe · MLM3 Challenge 3.20 — Trust the Field Interactive Dashboard</title>
 <style>
   :root {
+    color-scheme: light;
     --navy: #0B2545;
-    --blue: #0284C7;
+    --ink: #0F172A;
     --teal: #0D9488;
+    --blue: #0284C7;
     --green: #15803D;
     --amber: #B45309;
     --red: #B91C1C;
     --bg: #F8FAFC;
     --card: #FFFFFF;
+    --line: #E2E8F0;
     --border: #CBD5E1;
-    --text: #0F172A;
     --muted: #475569;
   }
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
+    color: var(--ink);
+    line-height: 1.52;
+    font-size: 14px;
   }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    color: #0F172A;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
   header {
-    background: linear-gradient(135deg, #0B2545 0%, #0F3D6E 60%, #0369A1 100%);
+    background: linear-gradient(135deg, #0B2545 0%, #0E3A63 58%, #0C5A75 100%);
     color: #FFFFFF;
-    padding: 24px 20px 18px 20px;
-    border-bottom: 4px solid #38BDF8;
+    padding: 24px 0 20px 0;
+    border-bottom: 3px solid #38BDF8;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
-  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: 0.2px;
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #F8FAFC;
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+  .eyebrow {
+    display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.2px; color: #BAE6FD;
+    margin-bottom: 8px;
   }
-  header h1 { margin: 0 0 8px 0; font-size: 24px; line-height: 1.25; }
-  .sub-meta { font-size: 14px; color: #E2E8F0; margin: 0 0 12px 0; }
-  .link-strip { display: flex; flex-wrap: wrap; gap: 10px; }
+  .eyebrow .pill {
+    background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #F8FAFC; padding: 2px 10px; border-radius: 999px;
+  }
+  header h1 {
+    margin: 0 0 8px 0; font-size: 24px; line-height: 1.24; letter-spacing: -0.015em;
+    font-weight: 800; color: #FFFFFF;
+  }
+  .sub-meta { font-size: 13.5px; color: #CBD5E1; margin: 0 0 14px 0; line-height: 1.45; }
+  .sub-meta strong { color: #FFFFFF; }
+  .link-strip { display: flex; flex-wrap: wrap; gap: 8px; }
   .link-strip a {
-    background: rgba(15, 23, 42, 0.45); color: #FFFFFF; text-decoration: none;
-    padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.13); color: #FFFFFF; text-decoration: none;
+    padding: 6px 14px; border-radius: 999px; font-size: 12.8px; font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .link-strip a:hover { background: rgba(56, 189, 248, 0.25); }
+  .link-strip a.primary {
+    background: #0284C7; border-color: #38BDF8;
+  }
+  .link-strip a:hover {
+    background: rgba(56, 189, 248, 0.30); border-color: #7DD3FC; text-decoration: none;
+  }
+
   nav.tabs {
-    background: #FFFFFF; border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 20;
+    background: #FFFFFF; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 30;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
-  .tab-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 0; }
+  .tab-bar {
+    display: flex; flex-wrap: nowrap; gap: 6px; padding: 10px 0;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  }
   .tab-btn {
-    border: 1px solid var(--border); background: #F1F5F9; color: var(--navy);
-    padding: 8px 14px; border-radius: 7px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    flex: 0 0 auto; white-space: nowrap;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 8px; font-size: 13.2px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s ease;
   }
-  .tab-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
-  main { padding: 20px 0 40px 0; }
+  .tab-btn:hover { background: #F1F5F9; color: var(--ink); }
+  .tab-btn.active {
+    background: #EFF6FF; color: #0369A1; border-color: #BAE6FD;
+    box-shadow: inset 0 -2px 0 #0284C7;
+  }
+
+  main { padding: 20px 0 42px 0; }
   .panel { display: none; }
   .panel.active { display: block; }
+
   .kpi-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px; margin-bottom: 20px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 18px;
   }
   .kpi {
-    background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--blue);
-    border-radius: 9px; padding: 14px 16px;
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--blue);
+    border-radius: 10px; padding: 13px 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    min-width: 0;
   }
-  .kpi.good { border-top-color: var(--green); }
+  .kpi.good { border-top-color: var(--teal); }
   .kpi.warn { border-top-color: var(--amber); }
   .kpi.alert { border-top-color: var(--red); }
-  .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-  .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); margin: 4px 0 2px 0; }
-  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+  .kpi-lbl {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.35px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kpi-val {
+    font-size: 20px; font-weight: 800; color: var(--ink); margin: 5px 0 4px 0;
+    line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub { font-size: 12px; color: var(--muted); line-height: 1.38; }
+
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px;
     padding: 18px 20px; margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    max-width: 100%;
   }
-  .card h2 { margin: 0 0 10px 0; font-size: 18px; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 6px; }
-  .card h3 { margin: 14px 0 6px 0; font-size: 15px; color: #0369A1; }
-  .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  .card h2 {
+    margin: 0 0 12px 0; font-size: 17px; font-weight: 800; color: var(--navy);
+    border-bottom: 1px solid var(--line); padding-bottom: 8px;
+  }
+  .card p { margin: 0 0 10px 0; }
+
+  .gif-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 16px;
+  }
   .media-box {
-    border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #FFFFFF;
+    border: 1px solid var(--line); border-radius: 9px; padding: 10px; background: #FFFFFF;
+    min-width: 0; max-width: 100%;
   }
-  .media-box img { width: 100%; height: auto; border-radius: 4px; display: block; }
-  .media-cap { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
-  .tbl-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
-  th { background: var(--navy); color: #FFFFFF; padding: 8px 7px; text-align: center; border: 1px solid var(--navy); }
+  .media-box img {
+    width: 100%; max-width: 100%; height: auto; border-radius: 5px; display: block;
+    background: #F8FAFC;
+  }
+  .media-cap { font-size: 12.5px; color: var(--muted); margin-top: 9px; line-height: 1.45; }
+
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.95fr);
+    gap: 16px; align-items: stretch; margin-top: 12px;
+  }
+  .slider-panel {
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 9px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .slider-row label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12.8px; font-weight: 700; color: var(--navy); margin-bottom: 4px;
+  }
+  .slider-row .val-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #E0F2FE; color: #0369A1; padding: 1px 7px; border-radius: 999px; font-size: 12px;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; margin: 0; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  .preset-btn {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--navy);
+    padding: 4px 10px; border-radius: 6px; font-size: 11.8px; font-weight: 600; cursor: pointer;
+  }
+  .preset-btn:hover { background: #EFF6FF; border-color: #7DD3FC; color: #0369A1; }
+  .readout-box {
+    background: #EFF6FF; border: 1px solid #BAE6FD; border-left: 4px solid var(--blue);
+    border-radius: 9px; padding: 14px 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .readout-box.ok { background: #F0FDF4; border-color: #BBF7D0; border-left-color: var(--green); }
+  .readout-box.warn { background: #FFFBEB; border-color: #FDE68A; border-left-color: var(--amber); }
+  .meter-track {
+    width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 2px;
+  }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width 0.15s ease; }
+
+  .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+  th {
+    background: #F1F5F9; color: var(--ink); font-weight: 700;
+    padding: 9px 8px; text-align: center; border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
   th:first-child { text-align: left; }
-  td { padding: 7px; border: 1px solid var(--border); text-align: center; }
-  td:first-child { text-align: left; font-weight: 600; }
-  tr:nth-child(even) { background: #F8FAFC; }
+  td {
+    padding: 8px 8px; border-bottom: 1px solid var(--line);
+    text-align: center; vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.col-strat { text-align: left; font-weight: 600; min-width: 150px; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.bench-tbl { font-size: 11.8px; }
+  table.bench-tbl th { padding: 8px 5px; font-size: 11.4px; }
+  table.bench-tbl td { padding: 7px 5px; }
+  tbody tr:hover { background: #F8FAFC; }
   tr.ctrl { background: #FEF2F2; }
-  tr.hi { background: #E0F2FE; font-weight: 700; }
+  tr.ctrl:hover { background: #FEE2E2; }
+  tr.hi { background: #EFF6FF; font-weight: 700; }
+  tr.hi:hover { background: #DBEAFE; }
+
+  table.prose-tbl th, table.prose-tbl td {
+    text-align: left; vertical-align: top; white-space: normal; line-height: 1.48;
+  }
+  table.prose-tbl td.num, table.prose-tbl th.num {
+    text-align: center; white-space: nowrap;
+  }
+  table.prose-tbl td:first-child { font-weight: 600; color: var(--navy); }
+
   .callout {
-    background: #EFF6FF; border-left: 4px solid var(--blue); padding: 12px 14px;
-    border-radius: 6px; margin: 12px 0; font-size: 13.5px;
+    background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid var(--blue);
+    padding: 12px 15px; border-radius: 8px; margin: 12px 0; font-size: 13.2px; line-height: 1.5;
   }
-  .callout.warn { background: #FFFBEB; border-left-color: var(--amber); }
-  .callout.good { background: #F0FDF4; border-left-color: var(--green); }
-  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end; }
-  .calc-grid label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
-  .calc-grid input { width: 100%; }
+  .callout.warn { background: #FFFBEB; border-color: #FDE68A; border-left-color: var(--amber); }
+  .callout.good { background: #F0FDF4; border-color: #BBF7D0; border-left-color: var(--green); }
+  .callout ul { margin: 6px 0 0 0; padding-left: 18px; }
+  .callout li { margin-bottom: 4px; }
+  .callout li:last-child { margin-bottom: 0; }
+
+  .code-box { border-radius: 9px; overflow: hidden; border: 1px solid #1E293B; margin: 12px 0; }
+  .code-hdr {
+    background: #1E293B; color: #CBD5E1; padding: 7px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .copy-btn {
+    background: rgba(56, 189, 248, 0.16); color: #E0F2FE; border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 5px; padding: 3px 10px; font-size: 11.8px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(56, 189, 248, 0.30); }
   pre {
-    background: #0F172A; color: #E2E8F0; padding: 12px 14px; border-radius: 7px;
-    overflow-x: auto; font-size: 12.5px; line-height: 1.45;
+    margin: 0; background: #0F172A; color: #E2E8F0; padding: 13px 15px;
+    overflow-x: auto; font-size: 12.2px; line-height: 1.5;
   }
+  .tbl-note { font-size: 12.2px; color: var(--muted); margin: 8px 0 0 0; line-height: 1.45; }
+
   footer {
-    border-top: 1px solid var(--border); padding: 18px 0; color: var(--muted);
-    font-size: 12.5px; background: #FFFFFF;
+    border-top: 1px solid var(--line); padding: 18px 0; color: var(--muted);
+    font-size: 12.4px; background: #FFFFFF;
+  }
+
+  @media (max-width: 1080px) {
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  }
+  @media (max-width: 780px) {
+    .explorer-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 20px; }
+    .wrap { padding: 0 14px; }
+    .card { padding: 14px 14px; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="badge-row">
-      <span class="badge">Machine Learning for Microscopy Hackathon 3 (MLM3)</span>
-      <span class="badge">Challenge 3.20 · Trust the Field</span>
-      <span class="badge">Zero Pretrained Model Weights · CPU Ready</span>
-      <span class="badge">Static Portal (0 External Scripts) · v1.0.5</span>
+    <div class="eyebrow">
+      <span class="pill">Machine Learning for Microscopy Hackathon 3 (MLM3)</span>
+      <span class="pill">Challenge 3.20 · Trust the Field</span>
+      <span class="pill">Zero Pretrained Weights · CPU Ready · v1.0.5</span>
     </div>
     <h1>Shot-Noise Identifiability, Resolution Traps, and Failure-Aware Sequential Stopping in Off-Axis Electron Holography</h1>
-    <p class="sub-meta"><strong>Team Z² Probe</strong> · <strong>Kun Zhao</strong> (Team Leader), <strong>Ziyi Wang</strong> · Graduate School of Medicine, Dentistry and Pharmaceutical Sciences, Okayama University, Japan</p>
+    <p class="sub-meta"><strong>Team Z² Probe</strong> · <strong>Kun Zhao</strong> (Team Leader; Dept. of Oral Rehabilitation &amp; Regenerative Medicine) &amp; <strong>Ziyi Wang</strong> (Dept. of Advanced International &amp; Information Dentistry), Graduate School of Medicine, Dentistry and Pharmaceutical Sciences, Okayama University, Japan</p>
     <div class="link-strip">
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field">Code Repository</a>
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/blob/main/submission/challenge_3_20/summary_2page_public.pdf">2-Page Report (PDF)</a>
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.5">2-Minute Video Presentation</a>
-      <a href="https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/">Live Portal URL</a>
+      <a class="primary" href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/download/v1.0.5/summary_2page_public.pdf" target="_blank" rel="noopener noreferrer">2-Page Report (PDF)</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.5" target="_blank" rel="noopener noreferrer">2-Minute Video (Release v1.0.5)</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/blob/main/submission/challenge_3_20/deck_and_video_2min_public.md" target="_blank" rel="noopener noreferrer">Video Script &amp; Timestamps</a>
     </div>
   </div>
 </header>
 
-<nav class="tabs">
+<nav class="tabs" aria-label="Dashboard sections">
   <div class="wrap tab-bar">
-    <button class="tab-btn active" onclick="showTab('overview', this)">1. Discovery &amp; Shot-Noise Explorer</button>
-    <button class="tab-btn" onclick="showTab('benchmark', this)">2. Unseen Benchmark &amp; 200-Scene Stress</button>
-    <button class="tab-btn" onclick="showTab('h2', this)">3. H2 Wiener MTF Trap</button>
-    <button class="tab-btn" onclick="showTab('realk2', this)">4. Real Gatan K2 Failure Atlas</button>
-    <button class="tab-btn" onclick="showTab('lineage', this)">5. Prior Studies &amp; CPU Replay</button>
+    <button class="tab-btn active" data-tab="overview" onclick="showTab('overview', this)">1. Overview &amp; Shot-Noise</button>
+    <button class="tab-btn" data-tab="benchmark" onclick="showTab('benchmark', this)">2. Benchmark &amp; Stress</button>
+    <button class="tab-btn" data-tab="h2" onclick="showTab('h2', this)">3. Wiener MTF Trap</button>
+    <button class="tab-btn" data-tab="realk2" onclick="showTab('realk2', this)">4. Real K2 Failure Atlas</button>
+    <button class="tab-btn" data-tab="lineage" onclick="showTab('lineage', this)">5. Prior Studies &amp; Replay</button>
   </div>
 </nav>
 
@@ -152,61 +302,68 @@
       <div class="kpi good">
         <div class="kpi-lbl">Accepted Stress MAE</div>
         <div class="kpi-val">0.0087 rad</div>
-        <div class="kpi-sub">69 vs. 79 accepts (starter 0.6009 rad from 10 ~4.68 rad misses); 58 shared: 0.00835 vs. 0.00847 rad</div>
+        <div class="kpi-sub">69 vs. 79 accepts (Starter 0.6009 rad from 10 &sim;4.68 rad misses); 58 shared: 0.00835 vs. 0.00847 rad</div>
       </div>
       <div class="kpi good">
         <div class="kpi-lbl">Valid / Accepted Coverage</div>
         <div class="kpi-val">95.0% / 91.3%</div>
-        <div class="kpi-sub">133/140 valid; 63/69 accepted (vs. 66/79 = 83.5% Starter); 69/140 (49.3%) valid accepts</div>
+        <div class="kpi-sub">133/140 valid &middot; 63/69 accepted (vs. 66/79 = 83.5% Starter) &middot; 69/140 (49.3%) valid accepts</div>
       </div>
       <div class="kpi good">
-        <div class="kpi-lbl">Mandatory Failure Refusal</div>
-        <div class="kpi-val">60/60 (100%)</div>
-        <div class="kpi-sub">vs. 42/60 (70%) Starter; 3/200 (1.5% all; 3/69 = 4.3% acc., 3/8 wrap) vs. 13/200 (13/79 = 16.5%)</div>
+        <div class="kpi-lbl">Mandatory Refusal</div>
+        <div class="kpi-val">60 / 60 (100%)</div>
+        <div class="kpi-sub">vs. 42/60 (70%) Starter &middot; wrong accepts cut 4.3&times; to 3/200 (4.3% acc., steep wraps only)</div>
       </div>
       <div class="kpi warn">
-        <div class="kpi-lbl">Unseen 6-Scene Benchmark</div>
-        <div class="kpi-val">1/6 Tie (0/6 Wrong)</div>
-        <div class="kpi-sub">2/6 vs. 1/6 on validation replay; seed 10003 conservative overdispersion refusal</div>
+        <div class="kpi-lbl">Unseen 6-Scene Test</div>
+        <div class="kpi-val">1/6 Tie (0 Wrong)</div>
+        <div class="kpi-sub">2/6 vs. 1/6 on validation replay &middot; seed 10003 conservative overdispersion refusal</div>
       </div>
       <div class="kpi alert">
         <div class="kpi-lbl">H2 Wiener MTF Audit</div>
         <div class="kpi-val">&minus;56.8% / &minus;54.6%</div>
-        <div class="kpi-sub">q50 bandwidth collapse despite &minus;32.3% phase RMSE gain (5% parity limit)</div>
+        <div class="kpi-sub">q<sub>50</sub> bandwidth collapse despite &minus;32.3% phase RMSE cut (exceeds 5% parity limit)</div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Core Physics Animations (Synthetic Holography)</h2>
+      <h2>Core Physics Animations (Synthetic Off-Axis Holography)</h2>
       <div class="gif-grid">
         <div class="media-box">
           <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/hero_sequential_stopping.gif" alt="Coherent complex accumulation and sequential stopping animation" />
-          <div class="media-cap"><strong>Coherent Complex Sequential Stopping:</strong> Real-time complex wave accumulation and O'Brien–Fleming interval tightening vs. Starter Quality Gate and the approximate small-visibility independent-pixel shot-noise reference on the 43 × 32 (1,376-pixel) measurement boxes.</div>
+          <div class="media-cap"><strong>Coherent Complex Sequential Stopping:</strong> Real-time complex wave accumulation and O'Brien–Fleming interval tightening vs. Starter Quality Gate and the approximate small-visibility independent-pixel shot-noise reference on the 43 &times; 32 (1,376-pixel) measurement boxes.</div>
         </div>
         <div class="media-box">
           <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/unwrap_vs_complex.gif" alt="Low-dose per-pair unwrap vs coherent complex averaging animation" />
-          <div class="media-cap"><strong>Low-Dose Phase Retrieval (1.5 e⁻/px, V = 0.20):</strong> Per-pair unwrapping triggers 2&pi; branch-cut streaks (RMSE 0.456 rad), whereas accumulating linear sideband waves in complex space first lifts SNR prior to single-pass unwrapping (RMSE 0.146 rad) at identical radius-8 resolution.</div>
+          <div class="media-cap"><strong>Low-Dose Phase Retrieval (1.5 e<sup>&minus;</sup>/px, V = 0.20):</strong> Per-pair unwrapping triggers 2&pi; branch-cut streaks (RMSE 0.456 rad), whereas accumulating linear sideband waves in complex space first lifts SNR prior to single-pass unwrapping (RMSE 0.146 rad) at identical radius-8 resolution.</div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Interactive Approximate Shot-Noise Reference Explorer (43 × 32 = 1,376 px/box)</h2>
-      <p>Adjust electron dose <em>A</em>, fringe visibility <em>V</em>, and pair count <em>n</em> to inspect the simplified small-visibility independent-pixel shot-noise reference <code>SE &approx; 2&radic;2 / (&radic;(n &middot; A &middot; 1376) &middot; V)</code>. Note: this is an <strong>approximate reference under simplified assumptions</strong> (not a universal quantum lower bound across all estimators). At <em>A</em> = 5 e⁻/px, <em>V</em> = 0.35, <em>n</em> = 16, it gives 1.96 SE = <strong>0.0477 rad</strong> (~41 pairs for 0.03 rad), closely tracking the observed coherent complex half-width of <strong>0.0450 rad</strong>.</p>
-      <div class="calc-grid">
-        <div>
-          <label for="slA">Mean Counts / Pixel (A): <span id="valA">5.0</span> e⁻/px</label>
-          <input id="slA" type="range" min="1" max="40" step="0.5" value="5" oninput="updateShotNoise()" />
+      <h2>Interactive Approximate Shot-Noise Reference Explorer (43 &times; 32 = 1,376 px/box)</h2>
+      <p>Adjust electron dose <em>A</em>, fringe visibility <em>V</em>, and pair count <em>n</em> to inspect the simplified small-visibility independent-pixel shot-noise reference <code>SE &approx; 2&radic;2 / (&radic;(n &middot; A &middot; 1376) &middot; V)</code>. This is an <strong>approximate reference under simplified assumptions</strong> (not a universal quantum lower bound). At <em>A</em> = 5 e<sup>&minus;</sup>/px, <em>V</em> = 0.35, <em>n</em> = 16, it gives 1.96 SE = <strong>0.0477 rad</strong> (&sim;41 pairs for 0.03 rad), closely matching our observed coherent complex half-width of <strong>0.0450 rad</strong>.</p>
+      <div class="explorer-grid">
+        <div class="slider-panel">
+          <div class="slider-row">
+            <label for="slA"><span>Mean Counts / Pixel (A)</span><span class="val-pill"><span id="valA">5.0</span> e<sup>&minus;</sup>/px</span></label>
+            <input id="slA" type="range" min="1" max="40" step="0.5" value="5" oninput="updateShotNoise()" />
+          </div>
+          <div class="slider-row">
+            <label for="slV"><span>Fringe Visibility (V)</span><span class="val-pill" id="valV">0.35</span></label>
+            <input id="slV" type="range" min="0.08" max="0.60" step="0.01" value="0.35" oninput="updateShotNoise()" />
+          </div>
+          <div class="slider-row">
+            <label for="slN"><span>Independent Pairs (n)</span><span class="val-pill"><span id="valN">16</span> pairs</span></label>
+            <input id="slN" type="range" min="2" max="64" step="1" value="16" oninput="updateShotNoise()" />
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="setPreset(5, 0.35, 16)">Low Dose (5 e<sup>&minus;</sup>, V=0.35, n=16)</button>
+            <button type="button" class="preset-btn" onclick="setPreset(15, 0.35, 16)">Moderate (15 e<sup>&minus;</sup>, V=0.35, n=16)</button>
+            <button type="button" class="preset-btn" onclick="setPreset(40, 0.35, 8)">High Dose (40 e<sup>&minus;</sup>, V=0.35, n=8)</button>
+          </div>
         </div>
-        <div>
-          <label for="slV">Fringe Visibility (V): <span id="valV">0.35</span></label>
-          <input id="slV" type="range" min="0.08" max="0.60" step="0.01" value="0.35" oninput="updateShotNoise()" />
-        </div>
-        <div>
-          <label for="slN">Independent Pairs (n): <span id="valN">16</span></label>
-          <input id="slN" type="range" min="2" max="64" step="1" value="16" oninput="updateShotNoise()" />
-        </div>
-        <div class="callout" id="calcOut" style="margin:0;"></div>
+        <div class="readout-box" id="calcOut"></div>
       </div>
     </div>
 
@@ -224,31 +381,33 @@
     <div class="card">
       <h2>Unseen 6-Scene Benchmark &amp; 200-Scene Stress Suite (Fixed Radius-8 Cosine Aperture)</h2>
       <div class="callout warn">
-        <strong>Low-Dose Precision Constraint &amp; Safety-Precision Trade-Off:</strong> Neither H1 nor H2 cleared every composite target simultaneously; all strategies are reported side by side against fixed controls. Stress-suite seeds were generated automatically inside the isolated evaluator prior to evaluation. On the 6-scene unseen benchmark (seeds 10000–10005), Coherent Complex O'Brien–Fleming tied Starter Quality Gate at <strong>1/6 (0/6 wrong, 24.0 frames)</strong> after a conservative overdispersion refusal on seed 10003 (actual error 0.00297 rad, half-width 0.02282 rad), while accepting 2/6 vs. 1/6 on the validation split. On the 200-scene stress suite (140 valid + 60 mandatory-refusal cases), it accepted <strong>69/140 (49.3%)</strong> valid scenes (34.5% of all 200) with <strong>133/140 (95.0%)</strong> valid coverage, <strong>63/69 (91.3%)</strong> accepted coverage (vs. 66/79 = 83.5% Starter; mean valid full width 0.1171 vs. 0.1772 rad), and <strong>3/200 (1.5% all; 3/69 = 4.3% accepted)</strong> wrong accepts—all 3 inside steep wraps (0.036–0.049 rad; <strong>3/8 = 37.5%</strong> wrong and 4/8 coverage among accepted wrap scenes; 0/180 wrong outside wraps)—versus <strong>13/200 (6.5% all; 13/79 = 16.5% accepted)</strong> for Starter Quality Gate. Starter accepted <strong>61 valid scenes (3 wrap misses), 8 drifting scenes, and 10 catastrophic ~4.68 rad differential carrier-shift failures (79 total; 58 valid scenes jointly accepted by both methods)</strong>. Refusing those 10 carrier failures lowered accepted MAE from 0.6009 to 0.0087 rad (68.8× across 69 vs. 79 accepts); on the <strong>58 jointly accepted scenes</strong>, MAE is matched at <strong>0.00835 vs. 0.00847 rad</strong> (25 wins, 0 ties, 33 losses; &minus;15.87% mean fractional reduction).
+        <strong>Low-Dose Identifiability &amp; Safety-Precision Trade-Off</strong> (neither H1 nor H2 cleared every composite target simultaneously; stress seeds were generated automatically inside the isolated evaluator prior to evaluation):
+        <ul>
+          <li><strong>Unseen 6-Scene Test (<code>10000–10005</code>):</strong> Coherent Complex O'Brien–Fleming tied Starter Quality Gate at <strong>1/6 (0/6 wrong, 24.0 frames)</strong> after a conservative overdispersion refusal on seed 10003 (actual error 0.00297 rad, half-width 0.02282 rad), while accepting <strong>2/6 vs. 1/6</strong> on the validation split (<code>make replay</code>).</li>
+          <li><strong>200-Scene Stress Suite (140 valid + 60 failure cases):</strong> O'Brien–Fleming accepted <strong>69/140 (49.3%)</strong> valid scenes (34.5% of 200), rejected <strong>60/60 (100%)</strong> failures vs. 42/60 Starter, cut total frames 19% (<strong>21.48 vs. 26.44</strong>; 27.26 vs. 27.94 on valid-140), held <strong>95.0% valid / 91.3% accepted</strong> coverage, and cut wrong accepts 4.3&times; to <strong>3/200 (1.5% all; 3/69 = 4.3% accepted)</strong> vs. <strong>13/200 (13/79 = 16.5%)</strong>.</li>
+          <li><strong>Catastrophic Rejection vs. Shared Precision &amp; Wraps:</strong> Starter accepted <strong>61 valid (3 wrap misses) + 8 drifting + 10 catastrophic &sim;4.68 rad carrier-shift failures (79 total)</strong>; refusing those 10 misses drove the 68.8&times; accepted-MAE drop (0.0087 vs. 0.6009 rad), while the <strong>58 shared accepts</strong> matched in precision (<strong>0.00835 rad OBF vs. 0.00847 rad Starter</strong>; 25 wins, 0 ties, 33 losses; &minus;15.87% mean fractional reduction). All 3 OBF wrong accepts occurred in steep wraps (<strong>3/8 = 37.5%</strong> wrong, 4/8 coverage; 0/180 wrong outside wraps).</li>
+        </ul>
       </div>
       <div class="tbl-wrap">
-        <table>
+        <table class="bench-tbl">
           <thead>
             <tr>
-              <th>Strategy</th>
-              <th>Test Acc.</th>
-              <th>Test Wrong</th>
-              <th>Test Frames</th>
-              <th>Valid Stress /140 (All/200)</th>
-              <th>Valid 95% Hits /140</th>
-              <th>Accepted Coverage</th>
-              <th>Mand. Refusals /60</th>
-              <th>Stress Wrong (All / Acc.)</th>
-              <th>Stress Frames</th>
-              <th>Valid-140 MAE (rad)</th>
-              <th>Accepted MAE (rad)</th>
-              <th>All-200 Diag MAE* (rad)</th>
+              <th>Strategy (Radius-8 Cosine)</th>
+              <th>Test Acc.<br/>(Wrong)</th>
+              <th>Valid Stress /140<br/>(All /200)</th>
+              <th>Valid 95%<br/>Hits /140</th>
+              <th>Accepted<br/>Coverage</th>
+              <th>Mand. Ref.<br/>/60</th>
+              <th>Stress Wrong<br/>(All / Acc.)</th>
+              <th>Mean<br/>Frames</th>
+              <th>Valid-140 / Acc.<br/>MAE (rad)</th>
+              <th>All-200 Diag<br/>MAE* (rad)</th>
             </tr>
           </thead>
-          <tbody><tr><td>Fixed-4 (control)</td><td>6/6</td><td>4/6</td><td>8.00</td><td>140 (200)</td><td>135 (96.4%)</td><td>175/200 (87.5%)</td><td>0 (0%)</td><td>100 (50.0% / 50.0%)</td><td>8.00</td><td>0.0595</td><td>0.6193</td><td>0.6193</td></tr><tr><td>Fixed-16 (control)</td><td>6/6</td><td>2/6</td><td>32.00</td><td>140 (200)</td><td>134 (95.7%)</td><td>174/200 (87.0%)</td><td>0 (0%)</td><td>75 (37.5% / 37.5%)</td><td>32.00</td><td>0.0339</td><td>0.5663</td><td>0.5663</td></tr><tr class="ctrl"><td>Starter Quality Gate (Bonferroni t)</td><td>1/6</td><td>0/6</td><td>24.00</td><td>61 (79)</td><td>135 (96.4%)</td><td>66/79 (83.5%)</td><td>42 (70.0%)</td><td>13 (6.5% / 16.5%)</td><td>26.44</td><td>0.0345</td><td>0.6009</td><td>0.5841</td></tr><tr><td>Coherent Complex + Bonferroni t</td><td>1/6</td><td>0/6</td><td>24.00</td><td>62 (62)</td><td>135 (96.4%)</td><td>60/62 (96.8%)</td><td>60 (100%)</td><td>2 (1.0% / 3.2%)</td><td>21.16</td><td>0.0225</td><td>0.0090</td><td>1.1400</td></tr><tr class="hi"><td>Coherent Complex + O'Brien–Fleming</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>63/69 (91.3%)</td><td>60 (100%)</td><td>3 (1.5% / 4.3%)</td><td>21.48</td><td>0.0224</td><td>0.0087</td><td>1.1399</td></tr><tr><td>Coherent Complex + Normal-Mixture CS</td><td>0/6</td><td>0/6</td><td>24.00</td><td>45 (45)</td><td>138 (98.6%)</td><td>44/45 (97.8%)</td><td>60 (100%)</td><td>1 (0.5% / 2.2%)</td><td>22.28</td><td>0.0221</td><td>0.0076</td><td>1.1397</td></tr><tr><td>Split-Half Complex Wiener</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>63/69 (91.3%)</td><td>60 (100%)</td><td>3 (1.5% / 4.3%)</td><td>21.48</td><td>0.0203</td><td>0.0092</td><td>0.9898</td></tr></tbody>
+          <tbody><tr><td class="col-strat">Fixed-4 (control)</td><td class="num">6/6 (4)</td><td class="num">140 (200)</td><td class="num">135 (96.4%)</td><td class="num">175/200 (87.5%)</td><td class="num">0 (0%)</td><td class="num">100 (50.0% / 50.0%)</td><td class="num">8.00</td><td class="num">0.0595 / 0.6193</td><td class="num">0.6193</td></tr><tr><td class="col-strat">Fixed-16 (control)</td><td class="num">6/6 (2)</td><td class="num">140 (200)</td><td class="num">134 (95.7%)</td><td class="num">174/200 (87.0%)</td><td class="num">0 (0%)</td><td class="num">75 (37.5% / 37.5%)</td><td class="num">32.00</td><td class="num">0.0339 / 0.5663</td><td class="num">0.5663</td></tr><tr class="ctrl"><td class="col-strat">Starter Quality Gate (Bonferroni t)</td><td class="num">1/6 (0)</td><td class="num">61 (79)</td><td class="num">135 (96.4%)</td><td class="num">66/79 (83.5%)</td><td class="num">42 (70.0%)</td><td class="num">13 (6.5% / 16.5%)</td><td class="num">26.44</td><td class="num">0.0345 / 0.6009</td><td class="num">0.5841</td></tr><tr><td class="col-strat">Coherent Complex + Bonferroni t</td><td class="num">1/6 (0)</td><td class="num">62 (62)</td><td class="num">135 (96.4%)</td><td class="num">60/62 (96.8%)</td><td class="num">60 (100%)</td><td class="num">2 (1.0% / 3.2%)</td><td class="num">21.16</td><td class="num">0.0225 / 0.0090</td><td class="num">1.1400</td></tr><tr class="hi"><td class="col-strat">Coherent Complex + O'Brien–Fleming</td><td class="num">1/6 (0)</td><td class="num">69 (69)</td><td class="num">133 (95.0%)</td><td class="num">63/69 (91.3%)</td><td class="num">60 (100%)</td><td class="num">3 (1.5% / 4.3%)</td><td class="num">21.48</td><td class="num">0.0224 / 0.0087</td><td class="num">1.1399</td></tr><tr><td class="col-strat">Coherent Complex + Normal-Mixture CS</td><td class="num">0/6 (0)</td><td class="num">45 (45)</td><td class="num">138 (98.6%)</td><td class="num">44/45 (97.8%)</td><td class="num">60 (100%)</td><td class="num">1 (0.5% / 2.2%)</td><td class="num">22.28</td><td class="num">0.0221 / 0.0076</td><td class="num">1.1397</td></tr><tr><td class="col-strat">Split-Half Complex Wiener</td><td class="num">1/6 (0)</td><td class="num">69 (69)</td><td class="num">133 (95.0%)</td><td class="num">63/69 (91.3%)</td><td class="num">60 (100%)</td><td class="num">3 (1.5% / 4.3%)</td><td class="num">21.48</td><td class="num">0.0203 / 0.0092</td><td class="num">0.9898</td></tr></tbody>
         </table>
       </div>
-      <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">*<strong>All-200 Diag MAE</strong> includes all 60 mandatory-refusal cases (absent-fringe, drift, and carrier-shifted scenes; paired change vs. starter: &minus;406.54% OBF, &minus;3364.51% Wiener). Mean full interval width across all 140 valid scenes: 0.1171 vs. 0.1772 rad (accepted-only: 0.0446 vs. 0.0451 rad). Always inspect Valid-140 MAE (0.0224 vs. 0.0345 rad), Accepted MAE (0.0087 vs. 0.6009 rad across 69 vs. 79 accepts), and 58-scene shared-accept MAE (0.00835 vs. 0.00847 rad).</p>
+      <p class="tbl-note">*<strong>All-200 Diag MAE</strong> includes all 60 mandatory-refusal cases (paired change vs. starter: &minus;406.54% OBF, &minus;3364.51% Wiener). Mean full interval width across 140 valid scenes: <strong>0.1171 vs. 0.1772 rad</strong> (accepted-only: <strong>0.0446 vs. 0.0451 rad</strong>). Unseen test mean frames: 8.00 (Fixed-4), 32.00 (Fixed-16), and 24.00 for all five sequential strategies.</p>
     </div>
 
     <div class="card">
@@ -263,20 +422,26 @@
   <!-- TAB 3: H2 MTF TRAP -->
   <section id="tab-h2" class="panel">
     <div class="card">
-      <h2>H2 Resolution-vs-Calibration Trap: Why Pointwise RMSE Gains Can Deceive</h2>
+      <h2>H2 Resolution-vs-Precision Trap: Why Pointwise RMSE Gains Can Deceive</h2>
       <p>Split-half complex Wiener shrinkage inside the exact radius-8 passband delivered large pointwise error reductions at 16 pairs across 200 calibration scenes, yet failed the mandatory paired small-signal (&plusmn;0.01 rad sinusoidal probe) modulation transfer function audit by an order of magnitude:</p>
       <div class="tbl-wrap">
-        <table>
+        <table class="prose-tbl">
           <thead>
-            <tr><th>Metric (16 Pairs, Fixed Radius-8 Aperture)</th><th>Baseline (Complex Mean)</th><th>Split-Half Complex Wiener</th><th>Relative Shift</th><th>Audit Threshold &amp; Outcome</th></tr>
+            <tr>
+              <th>Metric (16 Pairs, Fixed Radius-8 Aperture)</th>
+              <th class="num">Baseline (Complex Mean)</th>
+              <th class="num">Split-Half Wiener</th>
+              <th class="num">Relative Shift</th>
+              <th>Audit Threshold &amp; Outcome</th>
+            </tr>
           </thead>
           <tbody>
-            <tr><td>All-200 Calibration Phase RMSE incl. 60 Refusal Cases (rad)</td><td>0.8863</td><td>0.5997</td><td><strong>&minus;32.34%</strong></td><td>Pointwise gain across all 200 scenes</td></tr>
-            <tr><td>All-200 Calibration Gradient RMSE incl. 60 Refusal Cases (rad/px)</td><td>0.1832</td><td>0.1047</td><td><strong>&minus;42.86%</strong></td><td>Pointwise gain across all 200 scenes</td></tr>
-            <tr><td>Valid-140 Calibration Phase RMSE (rad)</td><td>0.0565</td><td>0.0292</td><td><strong>&minus;48.33%</strong></td><td>Pointwise gain on 140 valid scenes</td></tr>
-            <tr><td>Valid-140 Calibration Gradient RMSE (rad/px)</td><td>0.0112</td><td>0.0043</td><td><strong>&minus;61.39%</strong></td><td>Pointwise gain on 140 valid scenes</td></tr>
-            <tr class="ctrl"><td>Row 50% MTF Cutoff q<sub>50</sub> (bins)</td><td>6.001</td><td>2.590</td><td><strong>&minus;56.83%</strong></td><td>Limit &le; 5% &rarr; <strong>Exceeds Parity Limit</strong></td></tr>
-            <tr class="ctrl"><td>Column 50% MTF Cutoff q<sub>50</sub> (bins)</td><td>6.002</td><td>2.723</td><td><strong>&minus;54.64%</strong></td><td>Limit &le; 5% &rarr; <strong>Exceeds Parity Limit</strong></td></tr>
+            <tr><td>All-200 Calibration Phase RMSE incl. 60 Refusal Cases (rad)</td><td class="num">0.8863</td><td class="num">0.5997</td><td class="num"><strong>&minus;32.34%</strong></td><td>Pointwise gain across all 200 scenes</td></tr>
+            <tr><td>All-200 Calibration Gradient RMSE incl. 60 Refusal Cases (rad/px)</td><td class="num">0.1832</td><td class="num">0.1047</td><td class="num"><strong>&minus;42.86%</strong></td><td>Pointwise gain across all 200 scenes</td></tr>
+            <tr><td>Valid-140 Calibration Phase RMSE (rad)</td><td class="num">0.0565</td><td class="num">0.0292</td><td class="num"><strong>&minus;48.33%</strong></td><td>Pointwise gain on 140 valid scenes</td></tr>
+            <tr><td>Valid-140 Calibration Gradient RMSE (rad/px)</td><td class="num">0.0112</td><td class="num">0.0043</td><td class="num"><strong>&minus;61.39%</strong></td><td>Pointwise gain on 140 valid scenes</td></tr>
+            <tr class="ctrl"><td>Row 50% MTF Cutoff q<sub>50</sub> (bins)</td><td class="num">6.001</td><td class="num">2.590</td><td class="num"><strong>&minus;56.83%</strong></td><td>Limit &le; 5% &rarr; <strong>Exceeds Parity Limit (&gt;10&times;)</strong></td></tr>
+            <tr class="ctrl"><td>Column 50% MTF Cutoff q<sub>50</sub> (bins)</td><td class="num">6.002</td><td class="num">2.723</td><td class="num"><strong>&minus;54.64%</strong></td><td>Limit &le; 5% &rarr; <strong>Exceeds Parity Limit (&gt;10&times;)</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -290,20 +455,45 @@
   <section id="tab-realk2" class="panel">
     <div class="card">
       <h2>Real Gatan K2 Direct-Detector Failure Atlas (4 Public Datasets Across 3 CC-BY-4.0 Zenodo Records, 18 Files)</h2>
-      <div class="media-box" style="max-width:820px; margin:0 auto 16px auto;">
+      <div class="media-box" style="max-width:860px; margin:0 auto 16px auto;">
         <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/failure_atlas_real_k2.gif" alt="Real Gatan K2 failure atlas animation" />
-        <div class="media-cap">Animated summary across all four public CC-BY-4.0 Gatan K2 datasets (18 Zenodo files, 11.97 GB, fetched upstream via SHA-256 manifest rather than redistributed).</div>
+        <div class="media-cap">Animated diagnostic summary across all four public CC-BY-4.0 Gatan K2 datasets (18 pinned Zenodo files, 11.97 GB, fetched upstream via SHA-256 manifest rather than redistributed).</div>
       </div>
       <div class="tbl-wrap">
-        <table>
+        <table class="prose-tbl">
           <thead>
-            <tr><th>Public Dataset (CC-BY-4.0)</th><th>Zenodo ID</th><th>Observed Pathology</th><th>Truth-Free Gate &amp; Measured Diagnostic</th></tr>
+            <tr>
+              <th style="width:20%;">Public Dataset (CC-BY-4.0)</th>
+              <th class="num" style="width:11%;">Zenodo ID</th>
+              <th style="width:33%;">Observed Physical / Hardware Pathology</th>
+              <th style="width:36%;">Truth-Free Gate &amp; Measured Diagnostic</th>
+            </tr>
           </thead>
           <tbody>
-            <tr><td>Direct-Detector Vacuum (40 pairs)</td><td>22226804</td><td>60-row overflow in Linear dose-20/0.8s (rows 2883–2942, 92,448 px &gt; 10<sup>6</sup>, overflow index [&minus;1919, 1]); 4.11M negative pixels; FFT boundary leakage</td><td>40/40 carriers valid after overflow isolation; empirical slopes &minus;0.4841/&minus;0.4843; raw PSD fails (95.9% Counting, 54.8% Linear) &rarr; Hann PSD restores <strong>11.3% Counting / 7.8% Linear</strong> (slopes &minus;0.4773/&minus;0.4752).</td></tr>
-            <tr><td>GaAs p–n Junction (30 frames)</td><td>22226804</td><td>Unresolved phase discontinuities (10 interior 2&times;2 residues at 16 pairs; 0.11435 rad disjoint-remainder error vs. 0.00493 rad apparent hw)</td><td>Returns <strong>invalid at 16 pairs (unresolved phase residues)</strong>, preventing false precision from a deceptively narrow apparent half-width.</td></tr>
-            <tr><td>ER-C Magnetite Nanocube (30 minus frames)</td><td>21108532</td><td>Stage-move carrier offset (+0.185, +0.486) bins inducing artificial phase ramp; whitened drift tracking fails (r = &minus;0.087)</td><td>Flat-fielded unwhitened drift matches published shifts (<strong>r = 0.919, 0.718</strong>); sub-pixel carrier centering removes &minus;0.006721 rad/col = <strong>&minus;5.78 mrad/nm</strong> (phase/gradient scope per Vas et al. 2025).</td></tr>
-            <tr><td>ER-C YIG Heating Series (RT–350 &deg;C, 75 frames)</td><td>15222400</td><td>No vacuum reference stack, 9.99-bin carrier separation, (&minus;12.85, &minus;14.45) downsampled-px cumulative thermal drift</td><td><strong>8/8 (100%)</strong> temperature stacks explicitly flagged as <strong>invalid (missing vacuum reference)</strong>.</td></tr>
+            <tr>
+              <td>Direct-Detector Vacuum (40 pairs)</td>
+              <td class="num"><a href="https://zenodo.org/records/22226804" target="_blank" rel="noopener noreferrer">22226804</a></td>
+              <td>60-row overflow in Linear dose-20/0.8s (rows 2883–2942, 92,448 px &gt; 10<sup>6</sup>, overflow index [&minus;1919, 1]); 4.11M negative pixels; FFT boundary leakage</td>
+              <td>40/40 carriers valid after overflow isolation; empirical slopes &minus;0.4841/&minus;0.4843; raw PSD fails (95.9% Counting, 54.8% Linear) &rarr; Hann PSD restores <strong>11.3% Counting / 7.8% Linear</strong> (slopes &minus;0.4773/&minus;0.4752).</td>
+            </tr>
+            <tr>
+              <td>GaAs p–n Junction (30 frames)</td>
+              <td class="num"><a href="https://zenodo.org/records/22226804" target="_blank" rel="noopener noreferrer">22226804</a></td>
+              <td>Unresolved phase discontinuities (10 interior 2&times;2 residues at 16 pairs; 0.11435 rad disjoint-remainder error vs. 0.00493 rad apparent hw)</td>
+              <td>Returns <strong>invalid at 16 pairs (unresolved phase residues)</strong>, preventing false precision from a deceptively narrow apparent half-width.</td>
+            </tr>
+            <tr>
+              <td>ER-C Magnetite Nanocube (30 minus frames)</td>
+              <td class="num"><a href="https://zenodo.org/records/21108532" target="_blank" rel="noopener noreferrer">21108532</a></td>
+              <td>Stage-move carrier offset (+0.185, +0.486) bins inducing artificial phase ramp; whitened drift tracking fails (r = &minus;0.087)</td>
+              <td>Flat-fielded unwhitened drift matches published shifts (<strong>r = 0.919, 0.718</strong>); sub-pixel carrier centering removes &minus;0.006721 rad/col = <strong>&minus;5.78 mrad/nm</strong> (phase/gradient scope per Vas et al. 2025).</td>
+            </tr>
+            <tr>
+              <td>ER-C YIG Heating Series (RT–350 &deg;C, 75 frames)</td>
+              <td class="num"><a href="https://zenodo.org/records/15222400" target="_blank" rel="noopener noreferrer">15222400</a></td>
+              <td>No vacuum reference stack, 9.99-bin carrier separation, (&minus;12.85, &minus;14.45) downsampled-px cumulative thermal drift</td>
+              <td><strong>8/8 (100%)</strong> temperature stacks explicitly flagged as <strong>invalid (missing vacuum reference)</strong>.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -315,29 +505,48 @@
     <div class="card">
       <h2>Comparison with Prior Studies &amp; Our Unified Contributions</h2>
       <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Research Area</th><th>Key Prior Studies</th><th>Gap Addressed Separately Before</th><th>Our Unified Contribution</th></tr></thead>
-          <tbody><tr><td><strong>Phase Precision & Noise Correlation</strong></td><td>Röder et al. (2014a, 2014b); Wang et al. (2026)</td><td>Analyzed noise correlation offline without online stopping variance</td><td>Propagates off-sideband noise PSD through the exact pixel-influence kernel into calibrated stopping bounds.</td></tr><tr><td><strong>Low-Dose Denoising & Resolution Bias</strong></td><td>Luo et al. (2026)</td><td>Evaluated denoised maps via pointwise RMSE without MTF parity checks</td><td>Adds paired small-signal ±0.01 rad sinusoidal MTF probes (5% q50 limit) exposing Wiener's −56.83% / −54.64% bandwidth collapse.</td></tr><tr><td><strong>Direct-Detector Calibration (Gatan K2)</strong></td><td>McMullan et al. (2013, 2014); Chang et al. (2015)</td><td>Characterized detector DQE/MTF without automated readout-overflow or leakage gates</td><td>Isolates a 60-row single-precision overflow band and uses Hann-windowed off-sideband PSD to cut noise error from 95.9%/54.8% to 11.3%/7.8%.</td></tr><tr><td><strong>Drift & Sub-Pixel Carrier Alignment</strong></td><td>Tamaoka et al. (2020); Denneulin et al. (2025)</td><td>Corrected drift and reference shifts offline per experiment</td><td>Pairs unwhitened drift tracking (r = 0.919, 0.718) with automated sub-pixel carrier centering (−5.78 mrad/nm ramp removal) and loud unreferenced refusal.</td></tr><tr><td><strong>Magnetic & Electrostatic Scope</strong></td><td>Vas et al. (2025)</td><td>Demonstrated dual-polarity + thickness requirements for Tesla induction</td><td>Enforces calibrated phase/gradient reporting with explicit physical scope against uncalibrated single-polarity Tesla claims.</td></tr><tr><td><strong>Sequential Stopping & Shift Detection</strong></td><td>Rabanser et al. (2019); Howard et al. (2021); Ramdas et al. (2023)</td><td>Developed sequential bounds and shift tests outside electron holography</td><td>Anchors O'Brien–Fleming and normal-mixture stopping on max(PSD, jackknife) variance with overdispersion drift refusal.</td></tr><tr><td><strong>Reliability-Sorted Phase Unwrapping</strong></td><td>Herráez et al. (2002); Ramaiah & Gorthi (2020)</td><td>Unwrapped single noisy phase frames vulnerable to 2π branch cuts</td><td>Accumulates linear complex sideband waves before single-pass unwrapping and exact 2×2 interior residue gating.</td></tr></tbody>
+        <table class="prose-tbl">
+          <thead>
+            <tr>
+              <th style="width:20%;">Research Area</th>
+              <th style="width:22%;">Key Prior Studies</th>
+              <th style="width:26%;">Gap Addressed Separately Before</th>
+              <th style="width:32%;">Our Unified Contribution</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><strong>Phase Precision &amp; Noise Correlation</strong></td><td>Röder et al. (2014a, 2014b); Wang et al. (2026)</td><td>Analyzed noise correlation offline without online stopping variance</td><td>Propagates off-sideband noise PSD through the exact pixel-influence kernel into calibrated stopping bounds.</td></tr><tr><td><strong>Low-Dose Denoising &amp; Resolution Bias</strong></td><td>Luo et al. (2026)</td><td>Evaluated denoised maps via pointwise RMSE without MTF parity checks</td><td>Adds paired small-signal &plusmn;0.01 rad sinusoidal MTF probes (5% q<sub>50</sub> limit) exposing Wiener's &minus;56.83% / &minus;54.64% bandwidth collapse.</td></tr><tr><td><strong>Direct-Detector Calibration (Gatan K2)</strong></td><td>McMullan et al. (2013, 2014); Chang et al. (2015)</td><td>Characterized detector DQE/MTF without automated readout-overflow or leakage gates</td><td>Isolates a 60-row single-precision overflow band and uses Hann-windowed off-sideband PSD to cut noise error from 95.9%/54.8% to 11.3%/7.8%.</td></tr><tr><td><strong>Drift &amp; Sub-Pixel Carrier Alignment</strong></td><td>Tamaoka et al. (2020); Denneulin et al. (2025)</td><td>Corrected drift and reference shifts offline per experiment</td><td>Pairs unwhitened drift tracking (r = 0.919, 0.718) with automated sub-pixel carrier centering (&minus;5.78 mrad/nm ramp removal) and explicit unreferenced refusal.</td></tr><tr><td><strong>Magnetic &amp; Electrostatic Scope</strong></td><td>Vas et al. (2025)</td><td>Demonstrated dual-polarity + thickness requirements for Tesla induction</td><td>Enforces calibrated phase/gradient reporting with explicit physical scope against uncalibrated single-polarity Tesla claims.</td></tr><tr><td><strong>Sequential Stopping &amp; Shift Detection</strong></td><td>Rabanser et al. (2019); Howard et al. (2021); Ramdas et al. (2023)</td><td>Developed sequential bounds and shift tests outside electron holography</td><td>Anchors O'Brien–Fleming and normal-mixture stopping on max(PSD, jackknife) variance with overdispersion drift refusal.</td></tr><tr><td><strong>Reliability-Sorted Phase Unwrapping</strong></td><td>Herráez et al. (2002); Ramaiah &amp; Gorthi (2020)</td><td>Unwrapped single noisy phase frames vulnerable to 2&pi; branch cuts</td><td>Accumulates linear complex sideband waves before single-pass unwrapping and exact 2&times;2 interior residue gating.</td></tr></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
       <h2>Plain-CPU Evaluation &amp; Reproducibility (~5 s Replay, 0 Model Weights)</h2>
-      <div class="media-box" style="max-width:820px; margin:0 auto 14px auto;">
+      <div class="media-box" style="max-width:860px; margin:0 auto 14px auto;">
         <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/replay_dashboard_demo.gif" alt="Plain CPU replay and verification walkthrough" />
-        <div class="media-cap">All commands run offline on plain CPU with single-thread BLAS/OpenMP pinned in <code>Makefile</code> and keep <code>git status</code> clean. This static portal displays archived benchmark tables and animations; running <code>make dashboard</code> builds a separate local replay viewer at <code>runs/replay/dashboard.html</code>.</div>
+        <div class="media-cap">All commands run offline on plain CPU with single-thread BLAS/OpenMP pinned in <code>Makefile</code> and keep <code>git status</code> clean. Running <code>make dashboard</code> builds a separate local replay viewer at <code>runs/replay/dashboard.html</code>.</div>
       </div>
-      <pre>git clone https://github.com/wong-ziyi/z2probe-mic3-trust-the-field.git
+      <div class="code-box">
+        <div class="code-hdr">
+          <span>Quick Start — Offline CPU Replay, Real-Data CLI &amp; Verification</span>
+          <button type="button" class="copy-btn" onclick="copyQuickstart(this)">Copy Commands</button>
+        </div>
+        <pre id="qsCode">git clone https://github.com/wong-ziyi/z2probe-mic3-trust-the-field.git
 cd z2probe-mic3-trust-the-field
 python -m venv .venv &amp;&amp; . .venv/bin/activate
 make install
-make replay         # ~5 s CPU: runs all 7 strategies on validation; writes CSV, JSON, replay_history.json, phase/*.npy
+
+# ~5 s CPU: all 7 strategies on validation (CSV, JSON, replay_history.json, phase/*.npy)
+make replay
+
+# Unseen test split (10000..10005) and real-data CLI (.tif/.npz/.npy; .[real] for .dm4)
 python scripts/evaluate_holography.py --mode synthetic --split test --arms all --out runs/test
 python scripts/evaluate_holography.py --mode real --object obj.tif --reference ref.tif --out runs/real
-make verify-stats   # Recomputes all benchmark tables from archived per-case scalars (1e-6 tolerance)
-make dashboard      # Builds local replay dashboard at runs/replay/dashboard.html (git-clean)
-make test           # Runs unit, CLI schema, real-mode, and prefix-isolation tests</pre>
+
+# Recompute archived benchmark tables (1e-6), build local replay dashboard, and run tests
+make verify-stats
+make dashboard
+make test</pre>
+      </div>
       <div class="callout good">
         <strong>Dependencies, Data &amp; Model Weights:</strong> Lightweight Python dependencies (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>scikit-image</code>, <code>jsonschema</code>; optional <code>pip install -e ".[real]"</code> for <code>dm4</code> / <code>tifffile</code>). Zero pretrained model weights required. All 4 real Gatan K2 datasets remain at their upstream CC-BY-4.0 Zenodo archives (22226804, 21108532, 15222400) fetched via SHA-256 manifest.
       </div>
@@ -347,7 +556,7 @@ make test           # Runs unit, CLI schema, real-mode, and prefix-isolation tes
 
 <footer>
   <div class="wrap">
-    <strong>Team Z² Probe</strong> (Kun Zhao, Ziyi Wang · Okayama University, Japan) · Machine Learning for Microscopy Hackathon 3 (MLM3) · Challenge 3.20 (Trust the Field) · MIT License (project code; BSD/PSF/MIT dependencies) · CC-BY-4.0 Upstream K2 Data · v1.0.5.
+    <strong>Team Z² Probe</strong> (Kun Zhao, Ziyi Wang &middot; Okayama University, Japan) &middot; Machine Learning for Microscopy Hackathon 3 (MLM3) &middot; Challenge 3.20 (Trust the Field) &middot; MIT License (project code; BSD/PSF/MIT dependencies) &middot; CC-BY-4.0 Upstream K2 Data &middot; v1.0.5.
   </div>
 </footer>
 
@@ -355,8 +564,16 @@ make test           # Runs unit, CLI schema, real-mode, and prefix-isolation tes
 function showTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  btn.classList.add('active');
+  const panel = document.getElementById('tab-' + id);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (history.replaceState) history.replaceState(null, '', '#' + id);
+}
+function setPreset(a, v, n) {
+  document.getElementById('slA').value = String(a);
+  document.getElementById('slV').value = String(v);
+  document.getElementById('slN').value = String(n);
+  updateShotNoise();
 }
 function updateShotNoise() {
   const A = parseFloat(document.getElementById('slA').value);
@@ -365,18 +582,42 @@ function updateShotNoise() {
   document.getElementById('valA').textContent = A.toFixed(1);
   document.getElementById('valV').textContent = V.toFixed(2);
   document.getElementById('valN').textContent = String(n);
-  const R = 1376.0; // 43 x 32 frozen ROI box
+  const R = 1376.0;
   const se = (2.0 * Math.SQRT2) / (Math.sqrt(n * A * R) * V);
   const hw = 1.96 * se;
   const nReq = Math.ceil(Math.pow((1.96 * 2.0 * Math.SQRT2) / (0.03 * V), 2) / (A * R));
-  const verdict = hw <= 0.03
-    ? '<span style="color:#15803D;font-weight:700;">Within 0.03 rad tolerance</span>'
-    : '<span style="color:#B45309;font-weight:700;">Exceeds 0.03 rad (~' + nReq + ' pairs approx.)</span>';
-  document.getElementById('calcOut').innerHTML =
-    '<strong>Approx. SE:</strong> ' + se.toFixed(4) + ' rad<br/>' +
-    '<strong>1.96 &times; SE:</strong> ' + hw.toFixed(4) + ' rad<br/>' + verdict;
+  const ok = hw <= 0.03;
+  const pct = Math.min(100, Math.round((hw / 0.06) * 100));
+  const box = document.getElementById('calcOut');
+  box.className = 'readout-box ' + (ok ? 'ok' : 'warn');
+  const verdict = ok
+    ? '<span style="color:#15803D;font-weight:800;">Within 0.03 rad tolerance</span>'
+    : '<span style="color:#B45309;font-weight:800;">Exceeds 0.03 rad (~' + nReq + ' pairs approx.)</span>';
+  const fillCol = ok ? '#15803D' : '#D97706';
+  box.innerHTML =
+    '<div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.3px;">Approximate Reference Output</div>' +
+    '<div style="font-size:21px;font-weight:800;color:#0F172A;font-variant-numeric:tabular-nums;">1.96 &times; SE = ' + hw.toFixed(4) + ' rad</div>' +
+    '<div style="font-size:12.8px;color:#334155;">SE = <strong>' + se.toFixed(4) + ' rad</strong> &middot; Target &le; 0.0300 rad</div>' +
+    '<div class="meter-track"><div class="meter-fill" style="width:' + pct + '%;background:' + fillCol + ';"></div></div>' +
+    '<div style="font-size:13px;">' + verdict + '</div>';
 }
-updateShotNoise();
+function copyQuickstart(btn) {
+  const text = document.getElementById('qsCode').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Commands'; }, 1600);
+    });
+  }
+}
+(function init() {
+  updateShotNoise();
+  const h = (location.hash || '').replace('#', '');
+  if (h) {
+    const targetBtn = document.querySelector('.tab-btn[data-tab="' + h + '"]');
+    if (targetBtn) showTab(h, targetBtn);
+  }
+})();
 </script>
 </body>
 </html>
