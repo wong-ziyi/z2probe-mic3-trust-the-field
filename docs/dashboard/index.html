@@ -121,15 +121,15 @@
     <div class="badge-row">
       <span class="badge">Machine Learning for Microscopy Hackathon 3 (MLM3)</span>
       <span class="badge">Challenge 3.20 · Trust the Field</span>
-      <span class="badge">100% MIT Code · 0 External Model Weights</span>
-      <span class="badge">Zero-CDN Portal (0 External Scripts)</span>
+      <span class="badge">Zero Pretrained Model Weights · CPU Ready</span>
+      <span class="badge">Static Portal (0 External Scripts) · v1.0.3</span>
     </div>
     <h1>Shot-Noise Identifiability, Resolution Traps, and Failure-Aware Sequential Stopping in Off-Axis Electron Holography</h1>
     <p class="sub-meta"><strong>Team Z² Probe</strong> · <strong>Kun Zhao</strong> (Team Leader), <strong>Ziyi Wang</strong> · Graduate School of Medicine, Dentistry and Pharmaceutical Sciences, Okayama University, Japan</p>
     <div class="link-strip">
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field">Code Repository (MIT)</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field">Code Repository</a>
       <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/blob/main/submission/challenge_3_20/summary_2page_public.pdf">2-Page Report (PDF)</a>
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.0">2-Minute Video Presentation</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.3">2-Minute Video Presentation</a>
       <a href="https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/">Live Portal URL</a>
     </div>
   </div>
@@ -155,19 +155,19 @@
         <div class="kpi-sub">69 vs. 79 accepts (starter 0.6009 rad from 10 ~4.68 rad misses); 58 shared: 0.00835 vs. 0.00847 rad</div>
       </div>
       <div class="kpi good">
-        <div class="kpi-lbl">Valid-140 95% Coverage</div>
-        <div class="kpi-val">95.0% (133/140)</div>
-        <div class="kpi-sub">Observed 95.0% coverage; 69/140 (49.3%) valid accepts (shot-noise constrained)</div>
+        <div class="kpi-lbl">Valid / Accepted Coverage</div>
+        <div class="kpi-val">95.0% / 91.3%</div>
+        <div class="kpi-sub">133/140 valid; 63/69 accepted (vs. 66/79 = 83.5% Starter); 69/140 (49.3%) valid accepts</div>
       </div>
       <div class="kpi good">
         <div class="kpi-lbl">Mandatory Failure Refusal</div>
         <div class="kpi-val">60/60 (100%)</div>
-        <div class="kpi-sub">vs. 42/60 (70%) Starter; 3/200 (1.5%) wrap-only misses vs. 13/200 (10 ~4.68 rad)</div>
+        <div class="kpi-sub">vs. 42/60 (70%) Starter; 3/200 (1.5% all; 3/69 = 4.3% acc., 3/8 wrap) vs. 13/200 (13/79 = 16.5%)</div>
       </div>
       <div class="kpi warn">
         <div class="kpi-lbl">Unseen 6-Scene Benchmark</div>
         <div class="kpi-val">1/6 Tie (0/6 Wrong)</div>
-        <div class="kpi-sub">Shot-noise identifiability ceiling; seed 10003 conservative overdispersion refusal</div>
+        <div class="kpi-sub">2/6 vs. 1/6 on validation replay; seed 10003 conservative overdispersion refusal</div>
       </div>
       <div class="kpi alert">
         <div class="kpi-lbl">H2 Wiener MTF Audit</div>
@@ -177,7 +177,7 @@
     </div>
 
     <div class="card">
-      <h2>Core Physics Animations (MIT Clean-Room Synthesis)</h2>
+      <h2>Core Physics Animations (Synthetic Holography)</h2>
       <div class="gif-grid">
         <div class="media-box">
           <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/hero_sequential_stopping.gif" alt="Coherent complex accumulation and sequential stopping animation" />
@@ -224,7 +224,7 @@
     <div class="card">
       <h2>Unseen 6-Scene Benchmark &amp; 200-Scene Stress Suite (Fixed Radius-8 Cosine Aperture)</h2>
       <div class="callout warn">
-        <strong>Identifiability Ceiling &amp; Safety-Precision Trade-Off:</strong> Neither H1 nor H2 cleared every composite target simultaneously; all strategies are reported side by side against fixed controls. Stress-suite seeds were generated automatically inside the isolated evaluator prior to evaluation. On the 6-scene unseen benchmark (seeds 10000–10005), Coherent Complex O'Brien–Fleming tied Starter Quality Gate at <strong>1/6 (0/6 wrong, 24.0 frames)</strong> after a conservative overdispersion refusal on seed 10003 (actual error 0.00297 rad, half-width 0.02282 rad). On the 200-scene stress suite (140 valid + 60 mandatory-refusal cases), it accepted <strong>69/140 (49.3%)</strong> valid scenes (34.5% of all 200, constrained by low-dose shot noise) with <strong>3/200 (1.5%)</strong> wrong accepts—all 3 in steep wraps (0.036–0.049 rad; 0/180 outside wraps)—versus <strong>13/200 (6.5%)</strong> for Starter Quality Gate (including 10 catastrophic ~4.68 rad differential carrier-shift accepts; its 66 correct accepts comprise 58 valid + 8 severe drift). Accepted MAE (0.0087 vs. 0.6009 rad, 68.8× across different 69 vs. 79 acceptance sets) reflects refusing those 10 catastrophic failures; on the <strong>58 jointly accepted scenes</strong>, MAE is matched at <strong>0.00835 vs. 0.00847 rad</strong> (25 wins, 0 ties, 33 losses; &minus;15.87% mean fractional reduction).
+        <strong>Low-Dose Precision Constraint &amp; Safety-Precision Trade-Off:</strong> Neither H1 nor H2 cleared every composite target simultaneously; all strategies are reported side by side against fixed controls. Stress-suite seeds were generated automatically inside the isolated evaluator prior to evaluation. On the 6-scene unseen benchmark (seeds 10000–10005), Coherent Complex O'Brien–Fleming tied Starter Quality Gate at <strong>1/6 (0/6 wrong, 24.0 frames)</strong> after a conservative overdispersion refusal on seed 10003 (actual error 0.00297 rad, half-width 0.02282 rad), while accepting 2/6 vs. 1/6 on the validation split. On the 200-scene stress suite (140 valid + 60 mandatory-refusal cases), it accepted <strong>69/140 (49.3%)</strong> valid scenes (34.5% of all 200) with <strong>133/140 (95.0%)</strong> valid coverage, <strong>63/69 (91.3%)</strong> accepted coverage (vs. 66/79 = 83.5% Starter; mean valid full width 0.1171 vs. 0.1772 rad), and <strong>3/200 (1.5% all; 3/69 = 4.3% accepted)</strong> wrong accepts—all 3 inside steep wraps (0.036–0.049 rad; <strong>3/8 = 37.5%</strong> wrong and 4/8 coverage among accepted wrap scenes; 0/180 wrong outside wraps)—versus <strong>13/200 (6.5% all; 13/79 = 16.5% accepted)</strong> for Starter Quality Gate. Starter accepted <strong>61 valid scenes (3 wrap misses), 8 drifting scenes, and 10 catastrophic ~4.68 rad differential carrier-shift failures (79 total; 58 valid scenes jointly accepted by both methods)</strong>. Refusing those 10 carrier failures lowered accepted MAE from 0.6009 to 0.0087 rad (68.8× across 69 vs. 79 accepts); on the <strong>58 jointly accepted scenes</strong>, MAE is matched at <strong>0.00835 vs. 0.00847 rad</strong> (25 wins, 0 ties, 33 losses; &minus;15.87% mean fractional reduction).
       </div>
       <div class="tbl-wrap">
         <table>
@@ -236,15 +236,16 @@
               <th>Test Frames</th>
               <th>Valid Stress /140 (All/200)</th>
               <th>Valid 95% Hits /140</th>
+              <th>Accepted Coverage</th>
               <th>Mand. Refusals /60</th>
-              <th>Stress Wrong /200</th>
+              <th>Stress Wrong (All / Acc.)</th>
               <th>Stress Frames</th>
               <th>Valid-140 MAE (rad)</th>
               <th>Accepted MAE (rad)</th>
               <th>All-200 Diag MAE* (rad)</th>
             </tr>
           </thead>
-          <tbody><tr><td>Fixed-4 (starter control)</td><td>6/6</td><td>4/6</td><td>8.00</td><td>140 (200)</td><td>135 (96.4%)</td><td>0 (0%)</td><td>100 (50.0%)</td><td>8.00</td><td>0.0595</td><td>0.6193</td><td>0.6193</td></tr><tr><td>Fixed-16 (starter control)</td><td>6/6</td><td>2/6</td><td>32.00</td><td>140 (200)</td><td>134 (95.7%)</td><td>0 (0%)</td><td>75 (37.5%)</td><td>32.00</td><td>0.0339</td><td>0.5663</td><td>0.5663</td></tr><tr class="ctrl"><td>Starter Quality Gate (Bonferroni t)</td><td>1/6</td><td>0/6</td><td>24.00</td><td>61 (79)</td><td>135 (96.4%)</td><td>42 (70.0%)</td><td>13 (6.5%)</td><td>26.44</td><td>0.0345</td><td>0.6009</td><td>0.5841</td></tr><tr><td>Coherent Complex + Bonferroni t</td><td>1/6</td><td>0/6</td><td>24.00</td><td>62 (62)</td><td>135 (96.4%)</td><td>60 (100%)</td><td>2 (1.0%)</td><td>21.16</td><td>0.0225</td><td>0.0090</td><td>1.1400</td></tr><tr class="hi"><td>Coherent Complex + O'Brien–Fleming</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>60 (100%)</td><td>3 (1.5%)</td><td>21.48</td><td>0.0224</td><td>0.0087</td><td>1.1399</td></tr><tr><td>Coherent Complex + Normal-Mixture CS</td><td>0/6</td><td>0/6</td><td>24.00</td><td>45 (45)</td><td>138 (98.6%)</td><td>60 (100%)</td><td>1 (0.5%)</td><td>22.28</td><td>0.0221</td><td>0.0076</td><td>1.1397</td></tr><tr><td>Split-Half Complex Wiener</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>60 (100%)</td><td>3 (1.5%)</td><td>21.48</td><td>0.0203</td><td>0.0092</td><td>0.9898</td></tr></tbody>
+          <tbody><tr><td>Fixed-4 (control)</td><td>6/6</td><td>4/6</td><td>8.00</td><td>140 (200)</td><td>135 (96.4%)</td><td>135/200 (67.5%)</td><td>0 (0%)</td><td>100 (50.0% / 50.0%)</td><td>8.00</td><td>0.0595</td><td>0.6193</td><td>0.6193</td></tr><tr><td>Fixed-16 (control)</td><td>6/6</td><td>2/6</td><td>32.00</td><td>140 (200)</td><td>134 (95.7%)</td><td>134/200 (67.0%)</td><td>0 (0%)</td><td>75 (37.5% / 37.5%)</td><td>32.00</td><td>0.0339</td><td>0.5663</td><td>0.5663</td></tr><tr class="ctrl"><td>Starter Quality Gate (Bonferroni t)</td><td>1/6</td><td>0/6</td><td>24.00</td><td>61 (79)</td><td>135 (96.4%)</td><td>66/79 (83.5%)</td><td>42 (70.0%)</td><td>13 (6.5% / 16.5%)</td><td>26.44</td><td>0.0345</td><td>0.6009</td><td>0.5841</td></tr><tr><td>Coherent Complex + Bonferroni t</td><td>1/6</td><td>0/6</td><td>24.00</td><td>62 (62)</td><td>135 (96.4%)</td><td>57/62 (91.9%)</td><td>60 (100%)</td><td>2 (1.0% / 3.2%)</td><td>21.16</td><td>0.0225</td><td>0.0090</td><td>1.1400</td></tr><tr class="hi"><td>Coherent Complex + O'Brien–Fleming</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>63/69 (91.3%)</td><td>60 (100%)</td><td>3 (1.5% / 4.3%)</td><td>21.48</td><td>0.0224</td><td>0.0087</td><td>1.1399</td></tr><tr><td>Coherent Complex + Normal-Mixture CS</td><td>0/6</td><td>0/6</td><td>24.00</td><td>45 (45)</td><td>138 (98.6%)</td><td>43/45 (95.6%)</td><td>60 (100%)</td><td>1 (0.5% / 2.2%)</td><td>22.28</td><td>0.0221</td><td>0.0076</td><td>1.1397</td></tr><tr><td>Split-Half Complex Wiener</td><td>1/6</td><td>0/6</td><td>24.00</td><td>69 (69)</td><td>133 (95.0%)</td><td>63/69 (91.3%)</td><td>60 (100%)</td><td>3 (1.5% / 4.3%)</td><td>21.48</td><td>0.0203</td><td>0.0092</td><td>0.9898</td></tr></tbody>
         </table>
       </div>
       <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">*<strong>All-200 Diag MAE</strong> includes all 60 mandatory-refusal cases (absent-fringe, drift, and carrier-shifted scenes; paired change vs. starter: &minus;406.54% OBF, &minus;3364.51% Wiener). Always inspect Valid-140 MAE (0.0224 vs. 0.0345 rad), Accepted MAE (0.0087 vs. 0.6009 rad across 69 vs. 79 accepts), and 58-scene shared-accept MAE (0.00835 vs. 0.00847 rad).</p>
@@ -302,7 +303,7 @@
             <tr><td>Direct-Detector Vacuum (40 pairs)</td><td>22226804</td><td>60-row overflow in Linear dose-20/0.8s (rows 2883–2942, 92,448 px &gt; 10<sup>6</sup>, overflow index [&minus;1919, 1]); 4.11M negative pixels; FFT boundary leakage</td><td>40/40 carriers valid after overflow isolation; empirical slopes &minus;0.4841/&minus;0.4843; raw PSD fails (95.9% Counting, 54.8% Linear) &rarr; Hann PSD restores <strong>11.3% Counting / 7.8% Linear</strong> (slopes &minus;0.4773/&minus;0.4752).</td></tr>
             <tr><td>GaAs p–n Junction (30 frames)</td><td>22226804</td><td>Unresolved phase discontinuities (10 interior 2&times;2 residues at 16 pairs; 0.11435 rad disjoint-remainder error vs. 0.00493 rad apparent hw)</td><td>Returns <strong>invalid at 16 pairs (unresolved phase residues)</strong>, preventing false precision from a deceptively narrow apparent half-width.</td></tr>
             <tr><td>ER-C Magnetite Nanocube (30 minus frames)</td><td>21108532</td><td>Stage-move carrier offset (+0.185, +0.486) bins inducing artificial phase ramp; whitened drift tracking fails (r = &minus;0.087)</td><td>Flat-fielded unwhitened drift matches published shifts (<strong>r = 0.919, 0.718</strong>); sub-pixel carrier centering removes &minus;0.006721 rad/col = <strong>&minus;5.78 mrad/nm</strong> (phase/gradient scope per Vas et al. 2025).</td></tr>
-            <tr><td>ER-C YIG Heating Series (RT–350 &deg;C, 75 frames)</td><td>15222400</td><td>No vacuum reference stack, 9.99-bin carrier separation, (&minus;12.85, &minus;14.45) downsampled-px cumulative thermal drift</td><td><strong>8/8 (100%)</strong> temperature stacks refused loudly as <strong>invalid (unreferenced / non-stationary)</strong>.</td></tr>
+            <tr><td>ER-C YIG Heating Series (RT–350 &deg;C, 75 frames)</td><td>15222400</td><td>No vacuum reference stack, 9.99-bin carrier separation, (&minus;12.85, &minus;14.45) downsampled-px cumulative thermal drift</td><td><strong>8/8 (100%)</strong> temperature stacks explicitly flagged as <strong>invalid (missing vacuum reference)</strong>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -322,21 +323,23 @@
     </div>
 
     <div class="card">
-      <h2>Effortless Plain-CPU Reproducibility (~4 s Replay, 0 Model Weights)</h2>
+      <h2>Plain-CPU Evaluation &amp; Reproducibility (~5 s Replay, 0 Model Weights)</h2>
       <div class="media-box" style="max-width:820px; margin:0 auto 14px auto;">
         <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-trust-the-field/main/docs/assets/replay_dashboard_demo.gif" alt="Plain CPU replay and verification walkthrough" />
-        <div class="media-cap">Clean-room MIT commands run offline on plain CPU with single-thread BLAS/OpenMP pinned inside <code>Makefile</code> and keep <code>git status</code> completely clean.</div>
+        <div class="media-cap">All commands run offline on plain CPU with single-thread BLAS/OpenMP pinned in <code>Makefile</code> and keep <code>git status</code> clean. This static portal displays archived benchmark tables and animations; running <code>make dashboard</code> builds a separate local replay viewer at <code>runs/replay/dashboard.html</code>.</div>
       </div>
       <pre>git clone https://github.com/wong-ziyi/z2probe-mic3-trust-the-field.git
 cd z2probe-mic3-trust-the-field
 python -m venv .venv &amp;&amp; . .venv/bin/activate
 make install
-make replay         # ~3.8 s plain CPU: runs all strategies + plots into runs/replay/
-make verify-stats   # Independently recomputes benchmark tables at 1e-6 tolerance (mutation-tested)
-make dashboard      # Builds offline HTML summary at runs/replay/dashboard.html (git-clean)
-make test           # Runs MIT unit and zero-truth subprocess isolation tests</pre>
+make replay         # ~5 s CPU: runs all 7 strategies on validation; writes CSV, JSON, replay_history.json, phase/*.npy
+python scripts/evaluate_holography.py --mode synthetic --split test --arms all --out runs/test
+python scripts/evaluate_holography.py --mode real --object obj.tif --reference ref.tif --out runs/real
+make verify-stats   # Recomputes all benchmark tables from archived per-case scalars (1e-6 tolerance)
+make dashboard      # Builds local replay dashboard at runs/replay/dashboard.html (git-clean)
+make test           # Runs unit, CLI schema, real-mode, and prefix-isolation tests</pre>
       <div class="callout good">
-        <strong>Dependencies, Data &amp; Model Weights:</strong> 100% MIT Python (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>scikit-image</code>, <code>jsonschema</code>). Zero external model weights required. All 4 real K2 datasets remain at their upstream CC-BY-4.0 Zenodo archives (22226804, 21108532, 15222400) fetched via SHA-256 manifest.
+        <strong>Dependencies, Data &amp; Model Weights:</strong> MIT-licensed project code with permissive BSD/PSF/MIT Python dependencies (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>scikit-image</code>, <code>jsonschema</code>; optional <code>dm4</code>, <code>tifffile</code> for real K2 files). Zero pretrained model weights required. All 4 real Gatan K2 datasets remain at their upstream CC-BY-4.0 Zenodo archives (22226804, 21108532, 15222400) fetched via SHA-256 manifest.
       </div>
     </div>
   </section>
@@ -344,7 +347,7 @@ make test           # Runs MIT unit and zero-truth subprocess isolation tests</p
 
 <footer>
   <div class="wrap">
-    <strong>Team Z² Probe</strong> (Kun Zhao, Ziyi Wang · Okayama University, Japan) · Machine Learning for Microscopy Hackathon 3 (MLM3) · Challenge 3.20 (Trust the Field) · MIT Licensed Code · CC-BY-4.0 Upstream K2 Experimental Data · 0 External Model Weights.
+    <strong>Team Z² Probe</strong> (Kun Zhao, Ziyi Wang · Okayama University, Japan) · Machine Learning for Microscopy Hackathon 3 (MLM3) · Challenge 3.20 (Trust the Field) · MIT License (code; BSD/PSF/MIT dependencies) · CC-BY-4.0 Upstream K2 Data · v1.0.3.
   </div>
 </footer>
 

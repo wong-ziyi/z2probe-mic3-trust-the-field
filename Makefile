@@ -1,4 +1,4 @@
-# Offline development replay and independent checks of the archived results.
+# Offline validation, test, and real-data holography evaluation and statistical verification.
 PYTHON ?= python
 override export OPENBLAS_NUM_THREADS := 1
 override export OMP_NUM_THREADS := 1
