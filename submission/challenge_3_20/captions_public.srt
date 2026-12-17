@@ -1,75 +1,75 @@
 1
-00:00:00,000 --> 00:00:08,243
+00:00:00,000 --> 00:00:08,190
 In off-axis electron holography, smooth phase maps often hide
 severe bias. When can an automated microscope trust a weak
 
 2
-00:00:08,243 --> 00:00:12,707
+00:00:08,190 --> 00:00:12,626
 phase measurement, acquire more frames, or call the scan invalid?
 
 3
-00:00:13,107 --> 00:00:20,957
+00:00:13,026 --> 00:00:20,822
 Unwrapping low-dose pairs individually triggers 2π branch cuts,
 while magnitude averaging adds false visibility at zero
 
 4
-00:00:20,957 --> 00:00:28,676
+00:00:20,822 --> 00:00:28,486
 signal. Accumulating linear sideband waves in complex space lifts
 signal-to-noise before unwrapping at fixed radius-8
 
 5
-00:00:28,676 --> 00:00:29,401
+00:00:28,486 --> 00:00:29,207
 resolution.
 
 6
-00:00:29,801 --> 00:00:39,372
+00:00:29,607 --> 00:00:39,112
 Fourier filtering correlates pixels, and an approximate shot-noise
 reference sits near 0.0477 rad at 5 electrons per
 
 7
-00:00:39,372 --> 00:00:48,200
+00:00:39,112 --> 00:00:47,880
 pixel. We propagate off-sideband noise spectra, check
 overdispersion, and stop with O'Brien–Fleming bounds.
 
 8
-00:00:48,600 --> 00:00:56,288
+00:00:48,280 --> 00:00:55,916
 On 200 stressed scenes, complex stopping holds accepted error at
 0.0087 rad by rejecting all 60 mandatory
 
 9
-00:00:56,288 --> 00:01:05,149
+00:00:55,916 --> 00:01:04,716
 failures—matching starter on 58 shared accepts (0.0084 vs. 0.0085
 rad) while avoiding 10 ~4.68 rad misses—as Wiener loses
 
 10
-00:01:05,149 --> 00:01:06,320
+00:01:04,716 --> 00:01:05,880
 56.8% bandwidth.
 
 11
-00:01:06,720 --> 00:01:17,613
+00:01:06,280 --> 00:01:17,097
 Across four K2 datasets, our gates isolate a 60-row overflow band,
 cut vacuum noise error from 95.9% to 11.3% using Hann
 
 12
-00:01:17,613 --> 00:01:26,782
+00:01:17,097 --> 00:01:26,202
 windowing, flag 10 GaAs residues, remove Magnetite's −5.78 mrad/nm
 ramp, and refuse unreferenced YIG.
 
 13
-00:01:27,182 --> 00:01:35,341
-Guided by our Literature Roadmap, the rule is clear: benchmark
-against shot noise, accumulate coherently in complex space,
+00:01:26,602 --> 00:01:34,030
+Prior studies tackled noise, drift, and unwrapping separately. We
+unify them into four rules: benchmark against shot
 
 14
-00:01:35,341 --> 00:01:41,360
-audit filters for transfer-function loss, and refuse carrier or
-reference failures loudly.
+00:01:34,030 --> 00:01:41,459
+noise, average in complex space, audit filters for resolution
+loss, and refuse carrier or reference failures loudly.
 
 15
-00:01:41,760 --> 00:01:50,803
+00:01:41,859 --> 00:01:50,835
 Our open MIT code needs zero model weights, runs on CPU in 4
 seconds with make replay, verifies tables with mutation
 
 16
-00:01:50,803 --> 00:01:54,623
+00:01:50,835 --> 00:01:54,627
 tests, and ships an interactive online dashboard.
