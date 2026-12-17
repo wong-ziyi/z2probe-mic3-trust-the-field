@@ -226,6 +226,35 @@ def test_real_mode_single_exposure_sequential_missing_ref_odd_and_nonfinite(tmp_
     assert ms["decision"] == "invalid" and ms["reason"] == "shape_mismatch"
     assert ms["record"]["reference_frames"] == 1
 
+    # 2e. Paired NPZ containing BOTH `objects` and `references` keys passed to both arguments
+    #     must load each role independently (never substitute object for reference!)
+    paired_npz = tmp_path / "paired_obj_ref.npz"
+    np.savez(paired_npz, objects=obj_8, references=ref_8)
+    out_paired = tmp_path / "runs/real_paired_npz"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(paired_npz), "--reference", str(paired_npz), "--out", str(out_paired)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    pr = json.loads((out_paired / "summary.json").read_bytes())
+    assert pr["decision"] == "accept"
+    assert abs(float(pr["estimate_rad"]) - float(sq["estimate_rad"])) < 1e-12
+    assert abs(float(pr["estimate_rad"])) > 0.05  # proves non-zero phase recovery (not self-reference)
+
+    # 2f. Carrier mismatch between object and reference (+2 bins) must reject explicitly
+    carrier_shifted = 2 * np.pi * 30 * x
+    obj_shift = rng.poisson(60.0 * (1.0 + 0.35 * np.cos(carrier_shifted + phase)), size=(8, h, w)).astype(np.float32)
+    o_shift = tmp_path / "shift_obj.npy"
+    np.save(o_shift, obj_shift)
+    out_shift = tmp_path / "runs/real_carrier_shift"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(o_shift), "--reference", str(r_npz), "--out", str(out_shift)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    sh = json.loads((out_shift / "summary.json").read_bytes())
+    assert sh["decision"] == "invalid" and sh["reason"] == "carrier_mismatch"
+
     # 3. Missing reference -> clean structured invalid (no crash, overview PNG present)
     out_noref = tmp_path / "runs/real_noref"
     subprocess.run(

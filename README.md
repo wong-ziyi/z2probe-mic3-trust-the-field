@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml)
-[![Release v1.0.4](https://img.shields.io/badge/release-v1.0.4-0b2545)](pyproject.toml)
+[![Release v1.0.5](https://img.shields.io/badge/release-v1.0.5-0b2545)](pyproject.toml)
 
 **Team Z² Probe** · **Kun Zhao** *(Team Leader)*, **Ziyi Wang**  
 *Graduate School of Medicine, Dentistry and Pharmaceutical Sciences, Okayama University, Japan*  
@@ -10,7 +10,7 @@
 
 - **Online Interactive Dashboard:** [https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/](https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/)
 - **2-Page Summary Report (PDF):** [`submission/challenge_3_20/summary_2page_public.pdf`](submission/challenge_3_20/summary_2page_public.pdf)
-- **2-Minute Walkthrough Video:** [GitHub Release `v1.0.4`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.4)
+- **2-Minute Walkthrough Video:** [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.5)
 
 ---
 
@@ -40,7 +40,7 @@ python scripts/evaluate_holography.py --mode synthetic --split test --arms all -
 python scripts/evaluate_holography.py --mode synthetic --seeds 42,43 --counts 40 --visibility 0.35 --out runs/custom
 
 # Evaluate real or custom experimental holograms (.tif/.tiff, .npz, .npy; install `pip install -e ".[real]"` for .dm4)
-# Single-exposure pair (explicitly reports diagnostics without sequential stopping claims; invalid runs write JSON/CSV/overview PNG without phase .npy):
+# Single-exposure pair (explicitly reports diagnostics without sequential stopping claims; early-gate invalids omit phase .npy while terminal residue/budget refusals retain diagnostic phase .npy):
 python scripts/evaluate_holography.py --mode real --object path/to/object.tif --reference path/to/reference.tif --out runs/real_pair
 # Repeated matched stack (causal prefix-isolated sequential stopping) or missing reference (--reference none -> structured invalid):
 python scripts/evaluate_holography.py --mode real --object path/to/stack_obj.npz --reference path/to/stack_ref.npz --out runs/real_stack
@@ -108,7 +108,7 @@ Core archived terminal splits (`412 × 7` scenes), `140` transfer probes, `10,00
 *\*All-200 Diag MAE includes the 60 mandatory-refusal scenes (paired vs. starter: `-406.54%` O'Brien–Fleming, `-3364.51%` Wiener). Mean full interval width across all 140 valid scenes: `0.1171 rad` (O'Brien–Fleming) vs. `0.1772 rad` (Starter); across accepted scenes only: `0.0446 rad` vs. `0.0451 rad`.*
 
 - **Low-Dose Precision Reference & Acceptance Limit:** On the `43 × 32` (`1,376`-pixel) measurement boxes at `5 e⁻/px`, `0.35` visibility, and `16` pairs, an independent-pixel small-visibility shot-noise reference yields `1.96 SE = 0.0477 rad` (`~41` pairs for `0.03 rad`), closely tracking the observed `0.0450 rad` half-width and explaining why calibrated stopping accepts `69/140 (49.3%)` stressed valid scenes (`34.5%` of all `200`).
-- **Catastrophic Failure Rejection vs. Matched-Scene Precision:** Starter Quality Gate accepted `79` scenes = `61` valid (including `3` wrap misses) + `8` drifting scenes + `10` catastrophic `~4.68 rad` differential carrier-shift failures (`58` valid scenes jointly accepted by both methods). Refusing those `10` carrier failures drives the `68.8×` accepted-MAE reduction (`0.0087` vs. `0.6009 rad` across `69` vs. `79` accepts); on the `58` jointly accepted scenes, both methods match in precision (`0.00835` vs. `0.00847 rad`; `25 wins, 0 ties, 33 losses`; `-15.87%` mean fractional reduction).
+- **Catastrophic Failure Rejection vs. Matched-Scene Precision:** Starter Quality Gate accepted `79` scenes = `61` valid (including `3` wrap misses) + `8` drifting scenes + `10` catastrophic `~4.68 rad` differential carrier-shift failures (`58` valid scenes jointly accepted by both methods). Refusing those `10` carrier failures drives the `68.8×` accepted-MAE reduction (`0.0087` vs. `0.6009 rad` across `69` vs. `79` accepts); on the `58` jointly accepted scenes, both methods match in precision (`0.00835 rad` O'Brien–Fleming vs. `0.00847 rad` Starter; `25 wins, 0 ties, 33 losses`; `-15.87%` mean fractional reduction).
 - **Steep-Wrap Limitation:** All `3` O'Brien–Fleming wrong accepts (`0.036–0.049 rad`; `0/180` wrong outside wraps) occurred within `8` accepted steep-wrap scenes (`3/8 = 37.5%` conditional wrong-accept rate, `4/8` coverage), identifying steep phase wraps as the primary remaining failure mode.
 
 ### 2. Resolution Audit & Four Real Gatan K2 Diagnostic Findings (Archived Scalars + `--mode real` CLI)

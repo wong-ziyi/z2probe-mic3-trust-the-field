@@ -61,7 +61,7 @@ ARM_LABELS = {
 SPLIT_SCENES = ((2, 0.35), (5, 0.35), (15, 0.35), (50, 0.35), (15, 0.0), (50, 0.04))
 SPLIT_LABELS = ("2 counts", "5 counts", "15 counts", "50 counts", "No fringes", "Weak fringes")
 TASK = "Off-axis holography"
-CLI_VERSION = "1.0.4"
+CLI_VERSION = "1.0.5"
 
 
 def simulate_scene(seed, *, counts=30.0, visibility=0.35, pairs=16, size=128):
@@ -344,19 +344,32 @@ def run_synthetic(folder, *, split="validation", custom_seeds=None, arms=DEFAULT
 
 # --- Real / Custom Experimental Hologram Loader & Evaluator ---
 
-def _load_array(path: Path) -> np.ndarray:
-    """Load 2D frame or 3D stack from .tif/.tiff, .npy, .npz, or .dm4."""
+def _load_array(path: Path, *, role: str = "object") -> np.ndarray:
+    """Load 2D frame or 3D stack from .tif/.tiff, .npy, .npz (role-aware), or .dm4."""
     suffix = path.suffix.lower()
     if suffix == ".npy":
         arr = np.load(path)
     elif suffix == ".npz":
         with np.load(path) as data:
-            for key in ("objects", "references", "stack", "data", "arr_0"):
+            if role == "reference":
+                preferred = ("references", "reference", "ref", "stack", "data", "arr_0")
+                disallowed = {"objects", "object", "obj"}
+            else:
+                preferred = ("objects", "object", "obj", "stack", "data", "arr_0")
+                disallowed = {"references", "reference", "ref"}
+            for key in preferred:
                 if key in data:
                     arr = data[key]
                     break
             else:
-                arr = data[data.files[0]]
+                candidates = [k for k in data.files if k not in disallowed]
+                if len(candidates) == 1:
+                    arr = data[candidates[0]]
+                else:
+                    raise ValueError(
+                        f"Ambiguous .npz archive {path.name} for role={role!r}; "
+                        f"expected one of {preferred}, found keys {list(data.files)}"
+                    )
     elif suffix in (".tif", ".tiff"):
         try:
             import tifffile
@@ -588,7 +601,7 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
     """Evaluate a real or custom experimental hologram pair/stack without synthetic truth."""
     folder.mkdir(parents=True, exist_ok=True)
     ts = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    obj = _load_array(obj_path)
+    obj = _load_array(obj_path, role="object")
     obj_stack = obj[None, ...] if obj.ndim == 2 else obj
     n_obj, h, w = obj_stack.shape
 
@@ -646,7 +659,7 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
             "shape": [h, w],
         }, n_obj_used=n_obj, n_ref_used=0)
 
-    ref = _load_array(Path(ref_path))
+    ref = _load_array(Path(ref_path), role="reference")
     ref_stack = ref[None, ...] if ref.ndim == 2 else ref
     n_ref = int(ref_stack.shape[0])
     if ref_stack.shape[-2:] != (h, w):
@@ -962,8 +975,10 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
     (folder / "results.json").write_text(encode(dict(meta=dict(version=CLI_VERSION, timestamp_utc=ts, command=command_str), episodes=[ep])), encoding="utf-8")
     (folder / "replay_history.json").write_text(encode({"mode": "real", "acquisition": "sequential", "histories": [history]}), encoding="utf-8")
     write_csv(folder / "measurements.csv", [rec])
+    hw_s = f"{rec['half_width_rad']:.5f}" if rec["half_width_rad"] is not None else "None"
+    est_s = f"{rec['estimate_rad']:.5f}" if rec["estimate_rad"] is not None else "None"
     print(f"real sequential {obj_path.name}: decision={rec['decision']} ({rec['reason']}), "
-          f"est={rec['estimate_rad']:.5f} ± {rec['half_width_rad']:.5f} rad ({rec['total_frames']} frames)")
+          f"est={est_s} ± {hw_s} rad ({rec['total_frames']} frames)")
     return summary
 
 
