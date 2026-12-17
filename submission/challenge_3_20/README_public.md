@@ -10,7 +10,7 @@
 
 - **Online Interactive Dashboard:** [https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/](https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/)
 - **2-Page Summary Report (PDF):** [`submission/challenge_3_20/summary_2page_public.pdf`](submission/challenge_3_20/summary_2page_public.pdf)
-- **2-Minute Walkthrough Video:** [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.5)
+- **2-Minute Walkthrough Video:** [YouTube (`https://youtu.be/Is_wS5K6KFw`)](https://youtu.be/Is_wS5K6KFw) · *(Open archive mirror: [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.5))*
 
 ---
 
