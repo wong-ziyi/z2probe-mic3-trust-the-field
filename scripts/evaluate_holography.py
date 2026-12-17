@@ -61,7 +61,7 @@ ARM_LABELS = {
 SPLIT_SCENES = ((2, 0.35), (5, 0.35), (15, 0.35), (50, 0.35), (15, 0.0), (50, 0.04))
 SPLIT_LABELS = ("2 counts", "5 counts", "15 counts", "50 counts", "No fringes", "Weak fringes")
 TASK = "Off-axis holography"
-CLI_VERSION = "1.0.3"
+CLI_VERSION = "1.0.4"
 
 
 def simulate_scene(seed, *, counts=30.0, visibility=0.35, pairs=16, size=128):
@@ -193,15 +193,25 @@ def episode(folder, record, phase, split_label):
     stem = f"{record['policy']}_{record['seed']}"
     npy_rel = f"phase/{stem}.npy"
     if phase is not None:
-        np.save(folder / npy_rel, np.asarray(phase, dtype=np.float64))
+        arr_f64 = np.asarray(phase, dtype=np.float64)
+        np.save(folder / npy_rel, arr_f64)
         record["phase_npy"] = npy_rel
-        imsave(folder / f"{stem}_images.png", phase, vmin=-0.6, vmax=0.6, cmap="viridis")
+        if record.get("truth_rad") is not None:
+            imsave(folder / f"{stem}_images.png", arr_f64, vmin=-0.6, vmax=0.6, cmap="viridis")
+            img_caption = "Terminal phase, viridis scale clipped from −0.6 to +0.6 radians (full float64 in phase/*.npy)"
+        else:
+            centered = arr_f64 - float(np.median(arr_f64))
+            lo_v, hi_v = np.percentile(centered, [2, 98])
+            span = max(float(max(abs(lo_v), abs(hi_v))), 0.6)
+            imsave(folder / f"{stem}_images.png", centered, vmin=-span, vmax=span, cmap="viridis")
+            img_caption = f"Median-centered phase, viridis scale ±{span:.2f} rad (unclipped float64 in phase/*.npy)"
     else:
         record["phase_npy"] = ""
+        img_caption = "No phase map produced (invalid acquisition)"
 
     decision = record["decision"]
     has_truth = record.get("truth_rad") is not None
-    ok = (decision == "accept" and not record.get("wrong_accept", False)) if has_truth else (decision == "accept")
+    ok = (decision == "accept" and not record.get("wrong_accept", False)) if has_truth else (decision in ("accept", "diagnostic_only"))
     ledger = dict(acquisitions=record["total_frames"])
     fields = ("truth_rad", "scalar_error_rad", "wrong_accept", "interval_covers_truth",
               "phase_rmse_rad", "gradient_rmse_rad_per_pixel", "measurement_error_rad")
@@ -209,8 +219,7 @@ def episode(folder, record, phase, split_label):
     ident = dict(task=TASK, policy=record["policy"], seed=record["seed"], condition=split_label)
     name = f"{stem}.jsonl"
     log = [dict(kind="header", instrument="simulation" if has_truth else "experimental",
-                image="Terminal phase, viridis scale clipped from −0.6 to +0.6 radians (full float64 in phase/*.npy)",
-                **ident)]
+                image=img_caption, **ident)]
     for i, look in enumerate(record["history"]):
         log.append(dict(kind="step", step=i, action=look["decision"], acquired=True,
                         params={"pairs": look["object_frames"]}, observation=look,
@@ -218,8 +227,13 @@ def episode(folder, record, phase, split_label):
     log.append(dict(kind="footer", status="ok", reason=record["reason"], ground_truth=score,
                     ledger=ledger, final_metric=record.get("half_width_rad")))
     (folder / name).write_text("".join(map(encode, log)), encoding="utf-8")
+    verdict = (
+        "unresolvable" if decision == "invalid"
+        else "diagnostic" if decision == "diagnostic_only"
+        else "pass" if ok else "fail"
+    )
     return dict(**ident, log=name, split=split_label, status="ok", success=ok,
-                verdict="unresolvable" if decision == "invalid" else "pass" if ok else "fail",
+                verdict=verdict,
                 ledger=ledger, final_metric=record.get("half_width_rad"), hidden=score,
                 decision=decision, reason=record["reason"], estimate_rad=record.get("estimate_rad"),
                 phase_npy=record["phase_npy"])
@@ -378,16 +392,7 @@ def _load_array(path: Path) -> np.ndarray:
                 n_elem = int(np.prod(dims))
                 if n_elem <= best_elems:
                     continue
-                f.hfile.seek(node.named_tags["Data"].data_offset)
-                dm4.dm4file._check_tag_verification_str(f.hfile)
-                _, code = dm4.dm4file._read_tag_data_info(f.hfile)
-                endian = "<" if f.header.little_endian else ">"
-                if code == (20, 6, n_elem):
-                    raw = np.fromfile(f.hfile, dtype=f"{endian}f4", count=n_elem)
-                elif code == (20, 7, n_elem):
-                    raw = np.fromfile(f.hfile, dtype=f"{endian}f8", count=n_elem)
-                else:
-                    raw = np.asarray(f.read_tag_data(node.named_tags["Data"]))
+                raw = np.asarray(f.read_tag_data(node.named_tags["Data"]))
                 if raw.size == n_elem:
                     shape = (dims[2], dims[1], dims[0]) if len(dims) == 3 else (dims[1], dims[0])
                     best = raw.reshape(shape)
@@ -473,6 +478,111 @@ def _hann_offband_psd(image: np.ndarray, carrier: tuple[int, int], *, windowed: 
     return float(np.median(p2[annulus])) / math.log(2.0)
 
 
+def _safe_spectrum_metrics(stack: np.ndarray, carrier: tuple[int, int]) -> tuple[float, tuple[float, float], float]:
+    """Odd/even-safe off-sideband floor, sub-pixel carrier peak, and peak-to-annulus contrast ratio."""
+    arr = np.asarray(stack, dtype=np.float64)
+    if arr.ndim == 2:
+        arr = arr[None, ...]
+    _, h, w = arr.shape
+    centered = arr - np.mean(arr, axis=(-2, -1), keepdims=True)
+    p2 = np.mean(np.abs(fft.fft2(centered, axes=(-2, -1))) ** 2, axis=0) / float(h * w)
+    ky = np.fft.fftfreq(h) * h
+    kx = np.fft.fftfreq(w) * w
+    cy, cx = float(carrier[0]), float(carrier[1])
+    d0 = np.hypot(ky[:, None], kx[None, :])
+    dp = np.hypot(ky[:, None] - cy, kx[None, :] - cx)
+    dm = np.hypot(ky[:, None] + cy, kx[None, :] + cx)
+    annulus = (d0 >= 14.0) & (dp >= 12.0) & (dp <= 22.0) & (dm >= 14.0)
+    if not np.any(annulus):
+        annulus = (d0 >= 10.0) & (dp >= 10.0) & (dm >= 10.0)
+    floor = float(np.median(p2[annulus])) / math.log(2.0)
+    search = dp <= 3.0
+    if not np.any(search):
+        return floor, (cy, cx), 0.0
+    masked = np.where(search, p2, -1.0)
+    iy, ix = np.unravel_index(int(np.argmax(masked)), p2.shape)
+    peak_val = float(p2[iy, ix])
+    # 3-point quadratic sub-pixel refinement along each axis
+    def _quad(v_m: float, v_0: float, v_p: float) -> float:
+        denom = v_m - 2.0 * v_0 + v_p
+        if abs(denom) < 1e-30:
+            return 0.0
+        return float(np.clip(0.5 * (v_m - v_p) / denom, -0.5, 0.5))
+    dy = _quad(float(p2[(iy - 1) % h, ix]), peak_val, float(p2[(iy + 1) % h, ix]))
+    dx = _quad(float(p2[iy, (ix - 1) % w]), peak_val, float(p2[iy, (ix + 1) % w]))
+    peak_yx = (float(ky[iy]) + dy, float(kx[ix]) + dx)
+    ratio = peak_val / max(floor, 1e-30) if peak_val > 0.0 else 0.0
+    return floor, peak_yx, float(ratio)
+
+
+def _signed_cross_power(waves_arr: np.ndarray) -> float:
+    """Unbiased signed cross-pair power S_W = [n |mean(W)|^2 - n^-1 sum |W_i|^2] / (n - 1)."""
+    n = waves_arr.shape[0]
+    if n < 2:
+        return float(np.mean(np.abs(waves_arr) ** 2))
+    mean_p = float(np.mean(np.abs(waves_arr.mean(axis=0)) ** 2))
+    auto_p = float(np.mean(np.abs(waves_arr) ** 2))
+    return float((n * mean_p - auto_p) / (n - 1))
+
+
+def _real_overview(path: Path, phase: np.ndarray | None, rec: dict) -> None:
+    """Write a diagnostic overview figure for real-mode runs (single-exposure, sequential, or invalid)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.8))
+    fig.suptitle(f"Real-Data Evaluation — {rec['scene_label']} ({rec['decision']}: {rec['reason']})",
+                 fontsize=10.5, fontweight="bold")
+    if phase is not None:
+        centered = phase - float(np.median(phase))
+        lo_v, hi_v = np.percentile(centered, [2, 98])
+        span = max(float(max(abs(lo_v), abs(hi_v))), 0.6)
+        im = ax1.imshow(centered, cmap="viridis", vmin=-span, vmax=span)
+        fig.colorbar(im, ax=ax1, fraction=0.046, pad=0.04, label="Median-centered phase (rad)")
+        ax1.set_title("Reconstructed Phase Map")
+    else:
+        ax1.text(0.5, 0.5, f"INVALID ACQUISITION\n{rec['reason']}", ha="center", va="center",
+                 fontsize=12, fontweight="bold", color="#b91c1c", transform=ax1.transAxes)
+        ax1.set_title("No Valid Phase Map")
+    ax1.set_xticks([])
+    ax1.set_yticks([])
+
+    hist = rec.get("history") or []
+    pts = [(h["object_frames"], h["half_width_rad"]) for h in hist if h.get("half_width_rad") is not None]
+    if pts:
+        xs, ys = zip(*pts)
+        ax2.plot(xs, ys, "o-", color="#0284c7", lw=2.0, ms=6, label="OBF 95% half-width")
+        ax2.axhline(0.03, color="#15803d", ls="--", lw=1.4, label="0.03 rad tolerance")
+        ax2.set_xlabel("Acquired Pairs (n)")
+        ax2.set_ylabel("Half-Width (rad)")
+        ax2.set_title("Sequential Confidence Trajectory")
+        ax2.grid(True, alpha=0.35, ls=":")
+        ax2.legend(fontsize=8.5)
+    else:
+        ax2.axis("off")
+        diag = rec.get("diagnostics") or {}
+        lines = [
+            f"Policy: {rec['policy']}",
+            f"Decision: {rec['decision']} ({rec['reason']})",
+            f"Frames: obj={rec['object_frames']}, ref={rec['reference_frames']}",
+        ]
+        if rec.get("estimate_rad") is not None:
+            lines.append(f"ROI contrast: {rec['estimate_rad']:.5f} rad")
+        for key in ("carrier", "detected_carrier", "residues", "empirical_phase_sd_rad",
+                    "raw_psd_sd_prediction_rad", "hann_psd_sd_prediction_rad",
+                    "overflow_rows_masked", "overflow_pixels"):
+            if key in diag:
+                val = diag[key]
+                lines.append(f"{key}: {val:.5f}" if isinstance(val, float) else f"{key}: {val}")
+        ax2.text(0.04, 0.94, "\n".join(lines), va="top", family="monospace", fontsize=8.5,
+                 transform=ax2.transAxes)
+        ax2.set_title("Diagnostics Summary")
+    fig.tight_layout()
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
 def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int, int] | None,
              acquisition: str, command_str: str):
     """Evaluate a real or custom experimental hologram pair/stack without synthetic truth."""
@@ -482,7 +592,15 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
     obj_stack = obj[None, ...] if obj.ndim == 2 else obj
     n_obj, h, w = obj_stack.shape
 
-    def _finish_invalid(reason: str, extra: dict | None = None):
+    def _finish_invalid(reason: str, extra: dict | None = None, *,
+                        n_obj_used: int | None = None, n_ref_used: int = 0,
+                        hist_override: list[dict] | None = None):
+        o_cnt = int(n_obj if n_obj_used is None else n_obj_used)
+        r_cnt = int(n_ref_used)
+        hist = hist_override if hist_override is not None else [
+            dict(decision="invalid", reason=reason, object_frames=o_cnt,
+                 reference_frames=r_cnt, total_frames=o_cnt + r_cnt, half_width_rad=None)
+        ]
         rec = dict(
             seed=obj_path.stem,
             scene_label=obj_path.name,
@@ -498,14 +616,14 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
             phase_rmse_rad=None,
             gradient_rmse_rad_per_pixel=None,
             measurement_error_rad=None,
-            object_frames=int(n_obj),
-            reference_frames=0,
-            total_frames=int(n_obj),
-            history=[dict(decision="invalid", reason=reason, object_frames=int(n_obj),
-                          reference_frames=0, total_frames=int(n_obj), half_width_rad=None)],
+            object_frames=o_cnt,
+            reference_frames=r_cnt,
+            total_frames=o_cnt + r_cnt,
+            history=hist,
             diagnostics=extra or {},
         )
         ep = episode(folder, rec, None, "real")
+        _real_overview(folder / "holography_overview.png", None, rec)
         summary = dict(version=CLI_VERSION, timestamp_utc=ts, command=command_str,
                        mode="real", acquisition=acquisition, decision="invalid", reason=reason,
                        diagnostics=extra or {}, record=rec)
@@ -516,10 +634,9 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
         print(f"real {obj_path.name}: decision=invalid reason={reason}")
         return summary
 
-    if not np.isfinite(obj_stack).all():
-        return _finish_invalid("nonfinite_object_pixels")
-
     if ref_path is None or str(ref_path).strip().lower() in ("", "none"):
+        if not np.isfinite(obj_stack[:1]).all():
+            return _finish_invalid("nonfinite_object_pixels", n_obj_used=1, n_ref_used=0)
         o0, rows0, bad0 = _mask_overflow_rows(obj_stack[0])
         c_est = _safe_carrier(o0) if carrier is None else carrier
         return _finish_invalid("missing_reference", {
@@ -527,44 +644,59 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
             "overflow_rows_masked": rows0,
             "overflow_pixels": bad0,
             "shape": [h, w],
-        })
+        }, n_obj_used=n_obj, n_ref_used=0)
 
     ref = _load_array(Path(ref_path))
     ref_stack = ref[None, ...] if ref.ndim == 2 else ref
-    if not np.isfinite(ref_stack).all():
-        return _finish_invalid("nonfinite_reference_pixels")
+    n_ref = int(ref_stack.shape[0])
     if ref_stack.shape[-2:] != (h, w):
-        return _finish_invalid("shape_mismatch", {"object_shape": [h, w], "reference_shape": list(ref_stack.shape[-2:])})
+        return _finish_invalid(
+            "shape_mismatch",
+            {"object_shape": [h, w], "reference_shape": list(ref_stack.shape[-2:])},
+            n_obj_used=n_obj, n_ref_used=n_ref,
+        )
+    if n_obj != n_ref:
+        return _finish_invalid(
+            "mismatched_stack_lengths",
+            {"object_frames": n_obj, "reference_frames": n_ref},
+            n_obj_used=n_obj, n_ref_used=n_ref,
+        )
 
-    # Overflow masking per frame
-    o_clean, o_rows, o_bad = [], 0, 0
-    for fr in obj_stack:
-        cfr, rws, bd = _mask_overflow_rows(fr)
-        o_clean.append(cfr)
-        o_rows += len(rws)
-        o_bad += bd
-    r_clean, r_rows, r_bad = [], 0, 0
-    for fr in ref_stack:
-        cfr, rws, bd = _mask_overflow_rows(fr)
-        r_clean.append(cfr)
-        r_rows += len(rws)
-        r_bad += bd
-    obj_arr = np.stack(o_clean, axis=0)
-    ref_arr = np.stack(r_clean, axis=0)
-
-    c_hint = carrier if carrier is not None else _safe_carrier(ref_arr[0])
-    if not core.carrier_valid((h, w), c_hint):
-        return _finish_invalid("invalid_carrier_geometry", {"carrier": list(c_hint), "shape": [h, w]})
-
-    n_pairs = min(len(obj_arr), len(ref_arr))
+    n_pairs = n_obj
     mode_eff = acquisition
     if mode_eff == "auto":
         mode_eff = "single-exposure" if n_pairs < 4 else "sequential"
 
     if mode_eff == "single-exposure":
+        # Validate and mask strictly on the leading frame pair
+        if not np.isfinite(obj_stack[:1]).all():
+            return _finish_invalid("nonfinite_object_pixels", n_obj_used=1, n_ref_used=1)
+        if not np.isfinite(ref_stack[:1]).all():
+            return _finish_invalid("nonfinite_reference_pixels", n_obj_used=1, n_ref_used=1)
+        o0, o_r0, o_b0 = _mask_overflow_rows(obj_stack[0])
+        r0, r_r0, r_b0 = _mask_overflow_rows(ref_stack[0])
+        c_hint = carrier if carrier is not None else _safe_carrier(r0)
+        if not core.carrier_valid((h, w), c_hint):
+            return _finish_invalid("invalid_carrier_geometry", {"carrier": list(c_hint), "shape": [h, w]},
+                                   n_obj_used=1, n_ref_used=1)
+        _, peak_o, ratio_o = _safe_spectrum_metrics(o0[None], c_hint)
+        _, peak_r, ratio_r = _safe_spectrum_metrics(r0[None], c_hint)
+        sep = float(math.hypot(peak_o[0] - peak_r[0], peak_o[1] - peak_r[1]))
+        if min(ratio_o, ratio_r) < 8.0:
+            return _finish_invalid(
+                "low_fringe_contrast",
+                {"carrier": list(c_hint), "object_ratio": ratio_o, "reference_ratio": ratio_r},
+                n_obj_used=1, n_ref_used=1,
+            )
+        if sep > 0.65:
+            return _finish_invalid(
+                "carrier_mismatch",
+                {"carrier": list(c_hint), "object_peak": list(peak_o), "reference_peak": list(peak_r), "separation_bins": sep},
+                n_obj_used=1, n_ref_used=1,
+            )
         # Single-exposure diagnostic (never claim sequential confidence bounds)
-        ow = _safe_sideband_waves(obj_arr[:1], c_hint)[0]
-        rw = _safe_sideband_waves(ref_arr[:1], c_hint)[0]
+        ow = _safe_sideband_waves(o0[None], c_hint)[0]
+        rw = _safe_sideband_waves(r0[None], c_hint)[0]
         prod = ow * rw.conj()
         phase_map = unwrap_phase(np.angle(prod), rng=0)
         est = float(base.contrast(phase_map))
@@ -575,10 +707,10 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
         filt_bw = float(np.sum(filt ** 2) / (h * w))
         sig_amp = max(float(np.mean(np.abs(ow))), 1e-12)
         ref_amp = max(float(np.mean(np.abs(rw))), 1e-12)
-        psd_raw_o = _hann_offband_psd(obj_arr[0], c_hint, windowed=False)
-        psd_raw_r = _hann_offband_psd(ref_arr[0], c_hint, windowed=False)
-        psd_hann_o = _hann_offband_psd(obj_arr[0], c_hint, windowed=True)
-        psd_hann_r = _hann_offband_psd(ref_arr[0], c_hint, windowed=True)
+        psd_raw_o = _hann_offband_psd(o0, c_hint, windowed=False)
+        psd_raw_r = _hann_offband_psd(r0, c_hint, windowed=False)
+        psd_hann_o = _hann_offband_psd(o0, c_hint, windowed=True)
+        psd_hann_r = _hann_offband_psd(r0, c_hint, windowed=True)
         raw_sd_pred = math.sqrt(0.5 * filt_bw * (psd_raw_o / sig_amp ** 2 + psd_raw_r / ref_amp ** 2))
         hann_sd_pred = math.sqrt(0.5 * filt_bw * (psd_hann_o / sig_amp ** 2 + psd_hann_r / ref_amp ** 2))
         decision = "invalid" if res_cnt > 0 else "diagnostic_only"
@@ -606,15 +738,19 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
             diagnostics=dict(
                 sequential_stopping_applicable=False,
                 carrier=list(c_hint),
+                carrier_separation_bins=sep,
+                object_contrast_ratio=ratio_o,
+                reference_contrast_ratio=ratio_r,
                 residues=res_cnt,
                 empirical_phase_sd_rad=emp_sd,
                 raw_psd_sd_prediction_rad=raw_sd_pred,
                 hann_psd_sd_prediction_rad=hann_sd_pred,
-                overflow_rows_masked=o_rows + r_rows,
-                overflow_pixels=o_bad + r_bad,
+                overflow_rows_masked=len(o_r0) + len(r_r0),
+                overflow_pixels=o_b0 + r_b0,
             ),
         )
         ep = episode(folder, rec, phase_map, "real_single_exposure")
+        _real_overview(folder / "holography_overview.png", phase_map, rec)
         summary = dict(version=CLI_VERSION, timestamp_utc=ts, command=command_str,
                        mode="real", acquisition="single-exposure", decision=decision, reason=reason,
                        estimate_rad=est, diagnostics=rec["diagnostics"], record=rec)
@@ -626,20 +762,112 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
               f"raw_psd={raw_sd_pred:.5f}, hann_psd={hann_sd_pred:.5f}, residues={res_cnt}")
         return summary
 
-    # Sequential multi-pair stack evaluation (looks at available even prefixes up to 16)
+    # Sequential multi-pair stack evaluation (strictly prefix-isolated per scheduled look)
     looks = [n for n in (4, 8, 16) if n <= n_pairs]
     if not looks:
         n_even = (n_pairs // 2) * 2
         if n_even < 2:
-            return _finish_invalid("insufficient_pairs_for_sequential", {"pairs": n_pairs})
+            return _finish_invalid("insufficient_pairs_for_sequential", {"pairs": n_pairs},
+                                   n_obj_used=n_obj, n_ref_used=n_ref)
         looks = [n_even]
 
     history = []
     final_phase = None
+    c_hint = carrier
+    last_overflow_rows = 0
+    last_overflow_pixels = 0
+    last_sep = None
+    last_ratios = None
+
     for n in looks:
-        o_sub, r_sub = obj_arr[:n], ref_arr[:n]
+        # Strict causal slicing: inspect ONLY acquired frames [:n]; never peek at future frames.
+        o_raw = obj_stack[:n]
+        r_raw = ref_stack[:n]
+        if not np.isfinite(o_raw).all():
+            look_rec = dict(object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
+                            estimate_rad=None, half_width_rad=None, decision="invalid",
+                            reason="nonfinite_object_pixels")
+            history.append(look_rec)
+            return _finish_invalid("nonfinite_object_pixels", {"look_pairs": n},
+                                   n_obj_used=n, n_ref_used=n, hist_override=history)
+        if not np.isfinite(r_raw).all():
+            look_rec = dict(object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
+                            estimate_rad=None, half_width_rad=None, decision="invalid",
+                            reason="nonfinite_reference_pixels")
+            history.append(look_rec)
+            return _finish_invalid("nonfinite_reference_pixels", {"look_pairs": n},
+                                   n_obj_used=n, n_ref_used=n, hist_override=history)
+
+        o_clean, o_rows, o_bad = [], 0, 0
+        for fr in o_raw:
+            cfr, rws, bd = _mask_overflow_rows(fr)
+            o_clean.append(cfr)
+            o_rows += len(rws)
+            o_bad += bd
+        r_clean, r_rows, r_bad = [], 0, 0
+        for fr in r_raw:
+            cfr, rws, bd = _mask_overflow_rows(fr)
+            r_clean.append(cfr)
+            r_rows += len(rws)
+            r_bad += bd
+        o_sub = np.stack(o_clean, axis=0)
+        r_sub = np.stack(r_clean, axis=0)
+        last_overflow_rows = o_rows + r_rows
+        last_overflow_pixels = o_bad + r_bad
+
+        if c_hint is None:
+            c_hint = _safe_carrier(r_sub[0])
+        if not core.carrier_valid((h, w), c_hint):
+            look_rec = dict(object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
+                            estimate_rad=None, half_width_rad=None, decision="invalid",
+                            reason="invalid_carrier_geometry")
+            history.append(look_rec)
+            return _finish_invalid("invalid_carrier_geometry", {"carrier": list(c_hint), "shape": [h, w]},
+                                   n_obj_used=n, n_ref_used=n, hist_override=history)
+
+        _, peak_o, ratio_o = _safe_spectrum_metrics(o_sub, c_hint)
+        _, peak_r, ratio_r = _safe_spectrum_metrics(r_sub, c_hint)
+        sep = float(math.hypot(peak_o[0] - peak_r[0], peak_o[1] - peak_r[1]))
+        last_sep = sep
+        last_ratios = (ratio_o, ratio_r)
+
         ow = _safe_sideband_waves(o_sub, c_hint)
         rw = _safe_sideband_waves(r_sub, c_hint)
+        sw_o = _signed_cross_power(ow)
+        sw_r = _signed_cross_power(rw)
+
+        if min(ratio_o, ratio_r) < 8.0 or sw_o <= 0.0 or sw_r <= 0.0:
+            look_rec = dict(
+                object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
+                estimate_rad=None, half_width_rad=None,
+                object_ratio=ratio_o, reference_ratio=ratio_r,
+                signed_power_object=sw_o, signed_power_reference=sw_r,
+                decision="invalid", reason="low_fringe_contrast",
+            )
+            history.append(look_rec)
+            return _finish_invalid(
+                "low_fringe_contrast",
+                {"carrier": list(c_hint), "object_ratio": ratio_o, "reference_ratio": ratio_r,
+                 "signed_power_object": sw_o, "signed_power_reference": sw_r,
+                 "overflow_rows_masked": last_overflow_rows, "overflow_pixels": last_overflow_pixels},
+                n_obj_used=n, n_ref_used=n, hist_override=history,
+            )
+
+        if sep > 0.65:
+            look_rec = dict(
+                object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
+                estimate_rad=None, half_width_rad=None, separation_bins=sep,
+                decision="invalid", reason="carrier_mismatch",
+            )
+            history.append(look_rec)
+            return _finish_invalid(
+                "carrier_mismatch",
+                {"carrier": list(c_hint), "object_peak": list(peak_o), "reference_peak": list(peak_r),
+                 "separation_bins": sep, "overflow_rows_masked": last_overflow_rows,
+                 "overflow_pixels": last_overflow_pixels},
+                n_obj_used=n, n_ref_used=n, hist_override=history,
+            )
+
         om, rm = ow.mean(axis=0), rw.mean(axis=0)
         prod = om * rm.conj()
         res_cnt = int(core.residues(np.angle(prod)))
@@ -660,12 +888,18 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
         psd_o = float(np.mean([_hann_offband_psd(fr, c_hint, windowed=True) for fr in o_sub]))
         psd_r = float(np.mean([_hann_offband_psd(fr, c_hint, windowed=True) for fr in r_sub]))
         v_psd = float((0.5 * psd_o * np.sum(np.abs(k_o) ** 2) + 0.5 * psd_r * np.sum(np.abs(k_r) ** 2)) / n)
+        var_eff = max(v_psd, v_jk)
         r_over = float(v_jk / max(v_psd, 1e-18))
         z_crit = pol.OBF.get(n, 1.9793718757517902)
-        hw = float(z_crit * math.sqrt(max(v_psd, v_jk)))
+        hw = float(z_crit * math.sqrt(var_eff)) if var_eff > 0.0 else float("inf")
 
-        if res_cnt > 0:
-            dec, rsn = "invalid", "phase_residues"
+        if not (math.isfinite(hw) and var_eff > 0.0):
+            dec, rsn = "invalid", "degenerate_variance"
+        elif res_cnt > 0:
+            if n < looks[-1]:
+                dec, rsn = "acquire_more", "phase_residues_acquire_more"
+            else:
+                dec, rsn = "invalid", "phase_residues"
         elif r_over > float(chi2.ppf(0.999, n - 1) / (n - 1)):
             dec, rsn = "invalid", "overdispersion"
         elif hw <= 0.03:
@@ -677,8 +911,11 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
 
         look_rec = dict(
             object_frames=int(n), reference_frames=int(n), total_frames=int(2 * n),
-            estimate_rad=est, half_width_rad=hw, v_psd=v_psd, v_jk=v_jk,
-            R_over=r_over, residues=res_cnt, decision=dec, reason=rsn,
+            estimate_rad=est, half_width_rad=hw if math.isfinite(hw) else None,
+            v_psd=v_psd, v_jk=v_jk, R_over=r_over, residues=res_cnt,
+            object_ratio=ratio_o, reference_ratio=ratio_r,
+            carrier_separation_bins=sep, signed_power_object=sw_o, signed_power_reference=sw_r,
+            decision=dec, reason=rsn,
         )
         history.append(look_rec)
         final_phase = phase_map
@@ -708,11 +945,15 @@ def run_real(folder, *, obj_path: Path, ref_path: str | None, carrier: tuple[int
         diagnostics=dict(
             sequential_stopping_applicable=True,
             carrier=list(c_hint),
-            overflow_rows_masked=o_rows + r_rows,
-            overflow_pixels=o_bad + r_bad,
+            carrier_separation_bins=last_sep,
+            object_contrast_ratio=last_ratios[0] if last_ratios else None,
+            reference_contrast_ratio=last_ratios[1] if last_ratios else None,
+            overflow_rows_masked=last_overflow_rows,
+            overflow_pixels=last_overflow_pixels,
         ),
     )
     ep = episode(folder, rec, final_phase, "real_sequential")
+    _real_overview(folder / "holography_overview.png", final_phase, rec)
     summary = dict(version=CLI_VERSION, timestamp_utc=ts, command=command_str,
                    mode="real", acquisition="sequential", decision=rec["decision"],
                    reason=rec["reason"], estimate_rad=rec["estimate_rad"],

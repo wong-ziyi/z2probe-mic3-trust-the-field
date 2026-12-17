@@ -138,15 +138,19 @@ def test_real_mode_single_exposure_sequential_missing_ref_odd_and_nonfinite(tmp_
     )
     se = json.loads((out_se / "summary.json").read_bytes())
     assert se["acquisition"] == "single-exposure"
+    assert se["decision"] == "diagnostic_only"
     assert se["diagnostics"]["sequential_stopping_applicable"] is False
     assert se["diagnostics"]["overflow_rows_masked"] == 1
     assert se["record"]["truth_rad"] is None
+    assert (out_se / "holography_overview.png").read_bytes().startswith(b"\x89PNG")
+    res_se = json.loads((out_se / "results.json").read_bytes())
+    assert res_se["episodes"][0]["verdict"] == "diagnostic"
     arr = np.load(out_se / se["record"]["phase_npy"])
     assert abs(float(base.contrast(arr)) - float(se["estimate_rad"])) < 1e-12
 
-    # 2. Sequential multi-frame NPZ stack (8 pairs)
-    obj_8 = rng.poisson(45.0 * (1.0 + 0.35 * np.cos(carrier + phase)), size=(8, h, w)).astype(np.float32)
-    ref_8 = rng.poisson(45.0 * (1.0 + 0.35 * np.cos(carrier)), size=(8, h, w)).astype(np.float32)
+    # 2. Sequential multi-frame NPZ stack (8 pairs) — must accept clean high-dose fringes
+    obj_8 = rng.poisson(60.0 * (1.0 + 0.35 * np.cos(carrier + phase)), size=(8, h, w)).astype(np.float32)
+    ref_8 = rng.poisson(60.0 * (1.0 + 0.35 * np.cos(carrier)), size=(8, h, w)).astype(np.float32)
     o_npz, r_npz = tmp_path / "stack_obj.npz", tmp_path / "stack_ref.npz"
     np.savez(o_npz, stack=obj_8)
     np.savez(r_npz, stack=ref_8)
@@ -158,11 +162,71 @@ def test_real_mode_single_exposure_sequential_missing_ref_odd_and_nonfinite(tmp_
     )
     sq = json.loads((out_seq / "summary.json").read_bytes())
     assert sq["acquisition"] == "sequential"
-    assert sq["decision"] in ("accept", "invalid")
+    assert sq["decision"] == "accept"
     assert sq["record"]["truth_rad"] is None
+    assert (out_seq / "holography_overview.png").read_bytes().startswith(b"\x89PNG")
     assert (out_seq / "measurements.csv").is_file() and (out_seq / "replay_history.json").is_file()
+    sq_arr = np.load(out_seq / sq["record"]["phase_npy"])
+    assert abs(float(base.contrast(sq_arr)) - float(sq["estimate_rad"])) < 1e-12
 
-    # 3. Missing reference -> clean structured invalid (no crash)
+    # 2b. Causal prefix isolation in real sequential mode: corrupt future frames [4:] with NaN
+    #     -> look-1 (4 pairs) must be bit-identical and MUST NOT fail from unacquired future NaNs!
+    obj_8_fut = obj_8.copy()
+    obj_8_fut[4:] = np.nan
+    o_fut = tmp_path / "stack_obj_fut_nan.npz"
+    np.savez(o_fut, stack=obj_8_fut)
+    out_fut = tmp_path / "runs/real_seq_fut"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(o_fut), "--reference", str(r_npz), "--out", str(out_fut)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    sq_fut = json.loads((out_fut / "summary.json").read_bytes())
+    assert sq_fut["record"]["history"][0] == sq["record"]["history"][0]
+    if sq["record"]["object_frames"] == 4:
+        assert sq_fut["decision"] == "accept"
+        assert np.array_equal(np.load(out_fut / sq_fut["record"]["phase_npy"]), sq_arr)
+
+    # 2c. Zero-signal stack with geometrically valid --carrier MUST be rejected (never accepted!)
+    zeros = np.zeros((8, 128, 128), dtype=np.float32)
+    z_obj, z_ref = tmp_path / "zeros_obj.npy", tmp_path / "zeros_ref.npy"
+    np.save(z_obj, zeros)
+    np.save(z_ref, zeros)
+    out_zero = tmp_path / "runs/real_zero"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(z_obj), "--reference", str(z_ref), "--carrier", "0", "28", "--out", str(out_zero)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    zr = json.loads((out_zero / "summary.json").read_bytes())
+    assert zr["decision"] == "invalid" and zr["reason"] == "low_fringe_contrast"
+
+    # 2d. Unequal stack lengths & shape mismatch must reject with accurate reference_frames count
+    short_ref = tmp_path / "short_ref.npy"
+    np.save(short_ref, ref_8[:5])
+    out_len = tmp_path / "runs/real_mismatch_len"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(o_npz), "--reference", str(short_ref), "--out", str(out_len)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    ml = json.loads((out_len / "summary.json").read_bytes())
+    assert ml["decision"] == "invalid" and ml["reason"] == "mismatched_stack_lengths"
+    assert ml["record"]["object_frames"] == 8 and ml["record"]["reference_frames"] == 5
+
+    bad_shape_ref = tmp_path / "bad_shape_ref.npy"
+    np.save(bad_shape_ref, np.zeros((1, 64, 64), dtype=np.float32))
+    out_shp = tmp_path / "runs/real_mismatch_shape"
+    subprocess.run(
+        [sys.executable, "-I", "-B", str(copy), "--mode", "real",
+         "--object", str(o_tif), "--reference", str(bad_shape_ref), "--out", str(out_shp)],
+        cwd=tmp_path, check=True, timeout=60,
+    )
+    ms = json.loads((out_shp / "summary.json").read_bytes())
+    assert ms["decision"] == "invalid" and ms["reason"] == "shape_mismatch"
+    assert ms["record"]["reference_frames"] == 1
+
+    # 3. Missing reference -> clean structured invalid (no crash, overview PNG present)
     out_noref = tmp_path / "runs/real_noref"
     subprocess.run(
         [sys.executable, "-I", "-B", str(copy), "--mode", "real",
@@ -171,6 +235,8 @@ def test_real_mode_single_exposure_sequential_missing_ref_odd_and_nonfinite(tmp_
     )
     nr = json.loads((out_noref / "summary.json").read_bytes())
     assert nr["decision"] == "invalid" and nr["reason"] == "missing_reference"
+    assert nr["record"]["reference_frames"] == 0
+    assert (out_noref / "holography_overview.png").read_bytes().startswith(b"\x89PNG")
 
     # 4. Nonfinite object pixels -> clean structured invalid (no crash)
     bad_arr = obj_1.copy()
@@ -185,6 +251,43 @@ def test_real_mode_single_exposure_sequential_missing_ref_odd_and_nonfinite(tmp_
     )
     nn = json.loads((out_nan / "summary.json").read_bytes())
     assert nn["decision"] == "invalid" and nn["reason"] == "nonfinite_object_pixels"
+
+
+def test_archived_accepted_coverage_and_interval_widths():
+    """Verify every published accepted-coverage cell and width directly from archived per-case records."""
+    candidates = [
+        ROOT / "results/per_case_metrics.json",
+        ROOT / "submission/challenge_3_20/per_case_metrics_public.json",
+    ]
+    path = next((p for p in candidates if p.is_file()), None)
+    assert path is not None, "Archived per-case metrics file missing"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    by_arm = {}
+    for row in data["unseen_stress_rows"]:
+        by_arm.setdefault(row["arm"], []).append(row)
+    expected_cov = {
+        "always_4": (175, 200),
+        "always_16": (174, 200),
+        "starter_quality_gate": (66, 79),
+        "complex_coherent_bonf": (60, 62),
+        "complex_psd_obf": (63, 69),
+        "complex_psd_avcs": (44, 45),
+        "complex_wiener_matched": (63, 69),
+    }
+    for arm, (exp_cov, exp_acc) in expected_cov.items():
+        acc = [r for r in by_arm[arm] if r["decision"] == "accept"]
+        cov = sum(1 for r in acc if r["interval_covers_truth"])
+        assert (cov, len(acc)) == (exp_cov, exp_acc), f"Mismatch for {arm}: {(cov, len(acc))}"
+    for arm, exp_w_val, exp_w_acc in (
+        ("complex_psd_obf", 0.1171, 0.0446),
+        ("starter_quality_gate", 0.1772, 0.0451),
+    ):
+        val = [r for r in by_arm[arm] if not r["mandatory_refusal"]]
+        acc = [r for r in by_arm[arm] if r["decision"] == "accept"]
+        w_val = float(np.mean([2.0 * r["half_width_rad"] for r in val]))
+        w_acc = float(np.mean([2.0 * r["half_width_rad"] for r in acc]))
+        assert w_val == pytest.approx(exp_w_val, abs=1e-4)
+        assert w_acc == pytest.approx(exp_w_acc, abs=1e-4)
 
 
 def test_holography_prefix_isolation_and_worker_no_eval_import():

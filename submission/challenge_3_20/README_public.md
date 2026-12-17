@@ -1,8 +1,8 @@
 # Shot-Noise Identifiability, Resolution Traps, and Failure-Aware Sequential Stopping in Off-Axis Electron Holography
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)](pyproject.toml)
-[![Release v1.0.3](https://img.shields.io/badge/release-v1.0.3-0b2545)](pyproject.toml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml)
+[![Release v1.0.4](https://img.shields.io/badge/release-v1.0.4-0b2545)](pyproject.toml)
 
 **Team Z² Probe** · **Kun Zhao** *(Team Leader)*, **Ziyi Wang**  
 *Graduate School of Medicine, Dentistry and Pharmaceutical Sciences, Okayama University, Japan*  
@@ -10,7 +10,7 @@
 
 - **Online Interactive Dashboard:** [https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/](https://www.wong-ziyi.com/z2probe-mic3-trust-the-field/)
 - **2-Page Summary Report (PDF):** [`submission/challenge_3_20/summary_2page_public.pdf`](submission/challenge_3_20/summary_2page_public.pdf)
-- **2-Minute Walkthrough Video:** [GitHub Release `v1.0.3`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.3)
+- **2-Minute Walkthrough Video:** [GitHub Release `v1.0.4`](https://github.com/wong-ziyi/z2probe-mic3-trust-the-field/releases/tag/v1.0.4)
 
 ---
 
@@ -39,12 +39,12 @@ make replay
 python scripts/evaluate_holography.py --mode synthetic --split test --arms all --out runs/test
 python scripts/evaluate_holography.py --mode synthetic --seeds 42,43 --counts 40 --visibility 0.35 --out runs/custom
 
-# Evaluate real or custom experimental holograms (.tif/.tiff, .dm4, .npz, .npy)
-# Single-exposure pair (explicitly reports diagnostics without sequential stopping claims):
+# Evaluate real or custom experimental holograms (.tif/.tiff, .npz, .npy; install `pip install -e ".[real]"` for .dm4)
+# Single-exposure pair (explicitly reports diagnostics without sequential stopping claims; invalid runs write JSON/CSV/overview PNG without phase .npy):
 python scripts/evaluate_holography.py --mode real --object path/to/object.tif --reference path/to/reference.tif --out runs/real_pair
-# Repeated matched stack (sequential stopping) or missing reference (--reference none -> structured invalid):
+# Repeated matched stack (causal prefix-isolated sequential stopping) or missing reference (--reference none -> structured invalid):
 python scripts/evaluate_holography.py --mode real --object path/to/stack_obj.npz --reference path/to/stack_ref.npz --out runs/real_stack
-python scripts/evaluate_holography.py --mode real --object path/to/unreferenced.dm4 --reference none --out runs/real_noref
+python scripts/evaluate_holography.py --mode real --object path/to/unreferenced.dm4 --reference none --out runs/real_noref  # requires .[real]
 
 # Recompute all archived benchmark tables from per-case scalars (1e-6 tolerance, mutation-tested)
 make verify-stats
@@ -91,21 +91,21 @@ make fetch-eval
 
 ## Key Quantitative Findings (`results/benchmark_summary.json`)
 
-Every table below is verified at `10⁻⁶` absolute tolerance from `results/per_case_metrics.json` via `make verify-stats`. Neither hypothesis met every composite criterion simultaneously; all seven strategies are reported side by side against controls.
+Core archived terminal splits (`412 × 7` scenes), `140` transfer probes, `10,000` bootstrap draws, and four K2 dataset summaries are recomputed at `10⁻⁶` absolute tolerance from `results/per_case_metrics.json` via `make verify-stats`; accepted-coverage cells across all seven strategies are verified directly against `results/per_case_metrics.json` by `make test`, and live validation replay (`2/6` vs. `1/6`) is verified by `make replay`. Neither hypothesis met every composite criterion simultaneously; all seven strategies are reported side by side against controls.
 
 ### 1. Unseen 6-Scene Benchmark & 200-Scene Stress Suite (Fixed Radius-8 Cosine Aperture)
 
 | Strategy | Test Acc. (Wrong) | Valid Stress /140 (All/200) | Valid 95% Hits /140 | Accepted Coverage | Mand. Ref. /60 | Wrong /200 (Wrong /Acc.) | Mean Frames | Valid-140 / Acc. MAE (rad) | All-200 Diag MAE* (rad) |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Fixed-4 (control) | 6/6 (4) | 140 (200) | 135 (96.4%) | 135/200 (67.5%) | 0 | 100 (50.0% / 50.0%) | 8.00 | 0.0595 / 0.6193 | 0.6193 |
-| Fixed-16 (control) | 6/6 (2) | 140 (200) | 134 (95.7%) | 134/200 (67.0%) | 0 | 75 (37.5% / 37.5%) | 32.00 | 0.0339 / 0.5663 | 0.5663 |
+| Fixed-4 (control) | 6/6 (4) | 140 (200) | 135 (96.4%) | 175/200 (87.5%) | 0 | 100 (50.0% / 50.0%) | 8.00 | 0.0595 / 0.6193 | 0.6193 |
+| Fixed-16 (control) | 6/6 (2) | 140 (200) | 134 (95.7%) | 174/200 (87.0%) | 0 | 75 (37.5% / 37.5%) | 32.00 | 0.0339 / 0.5663 | 0.5663 |
 | Starter Quality Gate | 1/6 (0) | 61 (79) | 135 (96.4%) | 66/79 (83.5%) | 42 (70.0%) | 13 (6.5% / 16.5%) | 26.44 | 0.0345 / 0.6009 | 0.5841 |
-| Coherent Complex + Bonferroni t | 1/6 (0) | 62 (62) | 135 (96.4%) | 57/62 (91.9%) | 60 (100%) | 2 (1.0% / 3.2%) | 21.16 | 0.0225 / 0.0090 | 1.1400 |
+| Coherent Complex + Bonferroni t | 1/6 (0) | 62 (62) | 135 (96.4%) | 60/62 (96.8%) | 60 (100%) | 2 (1.0% / 3.2%) | 21.16 | 0.0225 / 0.0090 | 1.1400 |
 | **Coherent Complex + O'Brien–Fleming** | **1/6 (0)** | **69 (69)** | **133 (95.0%)** | **63/69 (91.3%)** | **60 (100%)** | **3 (1.5% / 4.3%)** | **21.48** | **0.0224 / 0.0087** | **1.1399** |
-| Coherent Complex + Normal-Mixture CS | 0/6 (0) | 45 (45) | 138 (98.6%) | 43/45 (95.6%) | 60 (100%) | 1 (0.5% / 2.2%) | 22.28 | 0.0221 / 0.0076 | 1.1397 |
+| Coherent Complex + Normal-Mixture CS | 0/6 (0) | 45 (45) | 138 (98.6%) | 44/45 (97.8%) | 60 (100%) | 1 (0.5% / 2.2%) | 22.28 | 0.0221 / 0.0076 | 1.1397 |
 | Split-Half Complex Wiener | 1/6 (0) | 69 (69) | 133 (95.0%) | 63/69 (91.3%) | 60 (100%) | 3 (1.5% / 4.3%) | 21.48 | 0.0203 / 0.0092 | 0.9898 |
 
-*\*All-200 Diag MAE includes the 60 mandatory-refusal scenes (paired vs. starter: `-406.54%` O'Brien–Fleming, `-3364.51%` Wiener). Mean valid full interval width: `0.1171 rad` (O'Brien–Fleming) vs. `0.1772 rad` (Starter).*
+*\*All-200 Diag MAE includes the 60 mandatory-refusal scenes (paired vs. starter: `-406.54%` O'Brien–Fleming, `-3364.51%` Wiener). Mean full interval width across all 140 valid scenes: `0.1171 rad` (O'Brien–Fleming) vs. `0.1772 rad` (Starter); across accepted scenes only: `0.0446 rad` vs. `0.0451 rad`.*
 
 - **Low-Dose Precision Reference & Acceptance Limit:** On the `43 × 32` (`1,376`-pixel) measurement boxes at `5 e⁻/px`, `0.35` visibility, and `16` pairs, an independent-pixel small-visibility shot-noise reference yields `1.96 SE = 0.0477 rad` (`~41` pairs for `0.03 rad`), closely tracking the observed `0.0450 rad` half-width and explaining why calibrated stopping accepts `69/140 (49.3%)` stressed valid scenes (`34.5%` of all `200`).
 - **Catastrophic Failure Rejection vs. Matched-Scene Precision:** Starter Quality Gate accepted `79` scenes = `61` valid (including `3` wrap misses) + `8` drifting scenes + `10` catastrophic `~4.68 rad` differential carrier-shift failures (`58` valid scenes jointly accepted by both methods). Refusing those `10` carrier failures drives the `68.8×` accepted-MAE reduction (`0.0087` vs. `0.6009 rad` across `69` vs. `79` accepts); on the `58` jointly accepted scenes, both methods match in precision (`0.00835` vs. `0.00847 rad`; `25 wins, 0 ties, 33 losses`; `-15.87%` mean fractional reduction).

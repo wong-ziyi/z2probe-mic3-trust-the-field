@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "z2probe-trust-the-field"
-version = "1.0.3"
-description = "Coherent complex-wave accumulation, signed cross-pair power, detector-agnostic off-sideband noise-PSD uncertainty, O'Brien-Fleming and normal-mixture sequential stopping, and truth-free failure gates for off-axis electron holography (MIT code; pinned CC-BY-4.0 Zenodo K2 fetch)."
+version = "1.0.4"
+description = "Coherent complex-wave accumulation, signed cross-pair power, detector-agnostic off-sideband noise-PSD uncertainty, O'Brien-Fleming and normal-mixture sequential stopping, and truth-free failure gates for off-axis electron holography (MLM3 Challenge 3.20)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
